@@ -1,5 +1,5 @@
 import { h, money, toast } from '../ui/dom.js';
-import { state, save } from '../state.js';
+import { state, save, subscribe } from '../state.js';
 import { track } from '../tracking.js';
 import { SHIPPING, PAYMENTS, RULES } from '../data.js';
 import { gaCart, totals, needsShipping, placeOrder, threshold } from '../cart.js';
@@ -9,9 +9,23 @@ import { openShare } from '../ui/share.js';
 
 export function checkout() {
   const root = h('div.wrap.checkout');
-  if (!state.cart.length) { root.append(h('h1', 'Checkout'), h('p', 'Your bag is empty.'), h('a.btn', { href: '#/atrium' }, 'Back to the atrium')); return root; }
-  if (!state.checkoutOpen) { state.checkoutOpen = true; save(); track('begin_checkout', gaCart()); } // one per attempt
-  let ship = null, pay = null;
+  let ship = null, pay = null, seen = null, placing = false;
+  const signature = () => JSON.stringify([state.cart.map(l => [l.key, l.qty]), state.coupon, state.useCredit, state.credit]);
+  // Runs on arrival and whenever the bag changes from the drawer
+  function refresh() {
+    if (placing || signature() === seen) return;
+    seen = signature();
+    if (!state.cart.length) return root.replaceChildren(h('h1', 'Checkout'), h('p', 'Your bag is empty.'), h('a.btn', { href: '#/atrium' }, 'Back to the atrium'));
+    if (!needsShipping()) ship = null;
+    if (!state.checkoutOpen) { state.checkoutOpen = true; save(); track('begin_checkout', gaCart()); presetShipping(); } // one per attempt
+    else if (first) presetShipping();
+    draw();
+  }
+  let first = true;
+  const presetShipping = () => {
+    ship = needsShipping() ? state.shipPref : null;
+    if (ship) track('add_shipping_info', { ...gaCart(), shipping_tier: ship, shipping: totals(ship).shipping, origin: 'saved_preference' });
+  };
   function draw() {
     if (!state.cart.length) return;
     const t = totals(ship), ready = (ship || !needsShipping()) && pay;
@@ -25,12 +39,14 @@ export function checkout() {
       h('aside.panel.summary', h('h2', 'Summary'), freeBar(), h('ul.lines', state.cart.map(l => h('li', lineArt(l), h('div.grow', h('b', l.name), h('p.muted.small', [l.qty > 1 && `x${l.qty}`, l.option].filter(Boolean).join(', '))), h('span', money(l.price * l.qty))))),
         couponBox(draw), totalRows(t, true), h('p.muted.small', `You will earn ${Math.floor(t.goods * RULES.pointsPerEuro)} points.`),
         h('button.btn.big', { ev: 'purchase', disabled: !ready, onclick: () => {
+          placing = true;
           const order = placeOrder(ship, pay), reward = rewardOrder(order);
           Object.assign(state.orders[0], reward); save();
           location.hash = '#/order/' + order.id;
         } }, ready ? `Complete purchase, ${money(t.total)}` : needsShipping() && !ship ? 'Choose a delivery' : 'Choose a payment'))));
   }
-  draw();
+  refresh(); first = false;
+  root.stop = subscribe(refresh);
   return root;
 }
 
