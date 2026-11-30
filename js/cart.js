@@ -19,7 +19,7 @@ export const count = () => state.cart.reduce((s, l) => s + l.qty, 0);
 export function addLine(line, extra = {}) {
   const l = { qty: 1, type: 'product', ...line };
   const same = state.cart.find(x => l.type !== 'service' && !l.pieces && !l.custom && x.id === l.id && x.option === l.option);
-  if (same) same.qty += l.qty; else state.cart.push({ ...l, key: uid(6) });
+  if (same) { same.qty += l.qty; same.price = l.price; } else state.cart.push({ ...l, key: uid(6) });
   track('add_to_cart', { ...gaCart([l]), ...(l.pieces ? { bundle_id: l.id } : {}), ...extra });
   save();
   document.dispatchEvent(new CustomEvent('cart:bump'));
@@ -49,11 +49,11 @@ export function totals(shipId = null) {
   const discount = cp ? +(sub * cp.pct / 100).toFixed(2) : 0;
   const goods = +(sub - discount).toFixed(2);
   const ship = SHIPPING.find(s => s.id === shipId);
-  const free = value(state.cart.filter(l => l.type !== 'service')) >= threshold();
+  const free = !!cp?.ship || value(state.cart.filter(l => l.type !== 'service')) >= threshold();
   const shipping = ship && needsShipping() && !free ? ship.price : 0;
   const credit = state.useCredit ? Math.min(state.credit, goods + shipping) : 0;
   return { sub, discount, goods, free, shipId, shipping, credit, total: +Math.max(0, goods + shipping - credit).toFixed(2),
-    missing: Math.max(0, threshold() - value(state.cart.filter(l => l.type !== 'service'))) };
+    missing: cp?.ship ? 0 : Math.max(0, threshold() - value(state.cart.filter(l => l.type !== 'service'))) };
 }
 
 // Simulated order: nothing is charged and no payment data exists.

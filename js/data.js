@@ -8,17 +8,23 @@ export const RULES = {
   freeDelivery: { A: 60, B: 40 },        // A/B test: free delivery threshold per variant (EUR)
   targets: { checkoutCompletion: 0.45, kFactor: 0.3 },
   pointsPerEuro: 1,
-  points: { checkin: 20, sharePending: 5, referralReward: 150, burger: 10, stylist: 10 },
+  points: { checkin: 20, sharePending: 5, referralReward: 150, burger: 10, stylist: 10, build: 10, quiz: 15, challenge: 50, listing: 15, stamp: 5, game: 10, onboarding: 10 },
   referralCredit: 15,                    // "Give EUR 15, get EUR 15"
   levels: [                              // quarterly spend needed
     { id: 'Bronze', min: 0 }, { id: 'Silver', min: 150 }, { id: 'Gold', min: 375 },
   ],
   burgerCouponLayers: 8,                 // layers needed to unlock the shop coupon
   sessionTimeoutMin: 30,
+  passport: { stamps: 5, floors: 3, coupon: 'PASSPORT15' },
+  priceDrop: { afterSec: 60, pct: 15 },  // simulated price drop for price alerts
 };
 
 export const COUPONS = {
   WELCOME10: { pct: 10, label: '10% off your first visit', public: true },
+  PASSPORT15:{ pct: 15, label: '15% off, passport complete', public: false },
+  WHEEL5:    { pct: 5,  label: '5% off from the Lucky Wheel', public: false },
+  WHEEL15:   { pct: 15, label: '15% off from the Lucky Wheel', public: false },
+  FREESHIP:  { pct: 0, ship: true, label: 'Free delivery on your next order', public: false },
   STACK10:   { pct: 10, label: '10% off from your Mega Stack burger', public: false },
 };
 
@@ -39,42 +45,55 @@ export const ARRIVALS = [
 
 // ---------- 3. Floors (top to bottom, as in the building) ----------
 export const FLOORS = [
-  { id: 'top',     no: 3,  sign: '3',  name: 'Top Floor', theme: 'Food & Entertainment', open: true },
-  { id: 'level-2', no: 2,  sign: '2',  name: 'Level 2',   theme: 'Home, Tech & Culture', open: false },
-  { id: 'level-1', no: 1,  sign: '1',  name: 'Level 1',   theme: 'Fashion & Beauty',     open: true },
-  { id: 'level-0', no: 0,  sign: '0',  name: 'Level 0',   theme: 'Sport & Street',       open: true },
-  { id: 'level-b1',no: -1, sign: '-1', name: 'Level -1',  theme: 'Arrival & Services',   open: false },
+  { id: 'top',     no: 3,  sign: '3',  name: 'Top Floor', theme: 'Food & Entertainment', open: true, music: 'summer' },
+  { id: 'level-2', no: 2,  sign: '2',  name: 'Level 2',   theme: 'Home, Tech & Culture', open: true, music: 'lofi' },
+  { id: 'level-1', no: 1,  sign: '1',  name: 'Level 1',   theme: 'Fashion & Beauty',     open: true, music: 'chill' },
+  { id: 'level-0', no: 0,  sign: '0',  name: 'Level 0',   theme: 'Sport & Street',       open: true, music: 'electro' },
+  { id: 'level-b1',no: -1, sign: '-1', name: 'Level -1',  theme: 'Arrival & Services',   open: true, music: 'station' },
 ];
 
-// ---------- 4. Shops (status: open | soon). `view` names the file in js/shops ----------
+// ---------- 4. Shops (status: open | soon). `view` = file in js/shops, `music` = key of MUSIC ----------
+const shop = (id, floor, name, kind, color, view, music, pitch, window) => ({ id, floor, name, kind, color, status: 'open', view, music, pitch, window });
+const soon = (id, floor, name, kind, color) => ({ id, floor, name, kind, color, status: 'soon' });
 export const SHOPS = [
+  // Level -1
+  shop('station','level-b1','Parking & Station','Arrival','#546e7a','station','station','See how you got here, and how to get home.',['train','car','ticket']),
+  shop('parcel','level-b1','Parcel Point','Click & collect','#c98500','parcel','calm','Choose how your bag travels and follow it.',['parcel','parcel','bag']),
+  shop('vita','level-b1','Vita+','Pharmacy','#2aa876','vita','pharmacy','Sport supplements and everyday skincare.',['jar','bottle','cream']),
+  shop('wheel','level-b1','Lucky Wheel','One free spin a day','#d1493f','wheel','carnival','One spin a day. Everyone wins something.',['wheel','ticket','plush']),
+  soon('keyfix','level-b1','Key & Heel','Repairs','#6d6875'), soon('bloom','level-b1','Bloom Stop','Flowers','#b56576'),
   // Level 0
-  { id: 'sole-club',  floor: 'level-0', name: 'Sole Club',     kind: 'Sneaker store',     color: '#e4572e', status: 'open', view: 'sneakers', genre: 'Hip-hop', pitch: 'Street classics, court shoes and runners.', window: ['sneaker','hightop','runner'] },
-  { id: 'forge-gym',  floor: 'level-0', name: 'Forge Gym 24/7',kind: 'Gym & classes',     color: '#2f9e6e', status: 'open', view: 'gym',      genre: 'Workout', pitch: 'Book a trainer, a mat or a class. Pay once, show up.', window: ['dumbbell','mat','bottle'] },
-  { id: 'move-store', floor: 'level-0', name: 'Move Store',    kind: 'Sports',            color: '#2374ab', status: 'soon' },
-  { id: 'fade',       floor: 'level-0', name: 'Fade Barbers',  kind: 'Barber',            color: '#7a5230', status: 'soon' },
+  shop('sole-club','level-0','Sole Club','Sneaker store','#e4572e','sneakers','hiphop','Street classics, court shoes and runners.',['sneaker','hightop','runner']),
+  shop('move-store','level-0','Move Store','Sports','#2374ab','move','electro','Find your sport, then find your kit.',['ball','racket','runner']),
+  shop('forge-gym','level-0','Forge Gym 24/7','Gym & classes','#2f9e6e','gym','workout','Book a trainer, a mat or a class. Pay once, show up.',['dumbbell','mat','bottle']),
+  shop('fade','level-0','Fade Barbers','Barber','#7a5230','fade','soul','Pick a cut, pick a chair.',['scissors','comb','jar']),
+  soon('wheelhouse','level-0','Wheelhouse','Skate & bikes','#3d5a80'), soon('summit','level-0','Summit Supply','Outdoor','#588157'),
   // Level 1
-  { id: 'thread',     floor: 'level-1', name: 'Thread',        kind: 'Fashion',           color: '#7b4bc4', status: 'open', view: 'thread',   genre: 'House', pitch: 'Build a full look, or let the AI Stylist do it.', window: ['tee','jacket','trousers'] },
-  { id: 'glam-studio',floor: 'level-1', name: 'Glam Studio',   kind: 'Make-up artists',   color: '#c9417f', status: 'open', view: 'glam',     genre: 'Chill pop', pitch: 'Sit down, look up, walk out ready.', window: ['lipstick','brush','mirror'] },
-  { id: 'second-life',floor: 'level-1', name: 'Second Life',   kind: 'Vintage',           color: '#6b8f3c', status: 'soon' },
-  { id: 'glow-lab',   floor: 'level-1', name: 'Glow Lab',      kind: 'Beauty',            color: '#e07a9b', status: 'soon' },
-  { id: 'scent',      floor: 'level-1', name: 'Scent Studio',  kind: 'Perfume',           color: '#5c7fb8', status: 'soon' },
-  { id: 'lustre',     floor: 'level-1', name: 'Lustre',        kind: 'Jewellery',         color: '#b8912f', status: 'soon' },
+  shop('thread','level-1','Thread','Fashion','#7b4bc4','thread','house','Build a full look, or let the AI Stylist do it.',['tee','jacket','trousers']),
+  shop('second-life','level-1','Second Life','Vintage','#6b8f3c','secondlife','indie','Good clothes deserve another round.',['jacket','cap','bag']),
+  shop('glow-lab','level-1','Glow Lab','Beauty','#c95c82','glow','chill','Four answers, one routine for day and night.',['cream','lipstick','mirror']),
+  shop('scent','level-1','Scent Studio','Perfume','#5c7fb8','scent','calm','Choose a mood and smell it.',['perfume','perfume','perfume']),
+  shop('lustre','level-1','Lustre','Jewellery','#a8821f','lustre','jazz','Rings, watches and pendants with your words on them.',['ring','watch','pendant']),
+  shop('glam-studio','level-1','Glam Studio','Make-up artists','#c9417f','glam','chill','Sit down, look up, walk out ready.',['lipstick','brush','mirror']),
+  soon('kith','level-1','Little Orbit','Kids','#f4a261'), soon('tailor','level-1','Needle & Co','Tailor','#457b9d'),
+  // Level 2
+  shop('nest','level-2','Nest','Furniture','#b5763a','nest','acoustic','Put a room together before you carry anything.',['sofa','lamp','plant']),
+  shop('green','level-2','Green Corner','Garden & balcony','#3f8f4f','green','nature','Plan the balcony. We can look after it.',['plant','pot','lights']),
+  shop('volt','level-2','Volt','Electronics','#3d5afe','volt','synthwave','Compare up to three, side by side.',['headphones','phone','speaker']),
+  shop('groove','level-2','Groove Records','Music','#8f2d56','groove','indie','Listen first. Then build the mall playlist.',['vinyl','headphones','vinyl']),
+  shop('page-bean','level-2','Page & Bean','Books & coffee','#6d4c41','books','lofirain','Read the first page. Stay for the second cup.',['book','cup','book']),
+  shop('arcade','level-2','Pixel Arcade','Games','#00858a','arcade','eightbit','Fast hands win points.',['gamepad','plush','ticket']),
+  soon('frame','level-2','Frame Room','Gallery','#7209b7'), soon('hobby','level-2','Tiny Parts','Model kits','#bc6c25'),
   // Top floor
-  { id: 'mega-stack', floor: 'top',     name: 'Mega Stack',    kind: 'Burger builder',    color: '#d62f3c', status: 'open', view: 'burger',   genre: "'50s diner", pitch: 'Stack it as high as you dare. Then eat it.', window: ['burger','fries','shake'] },
-  { id: 'napoli',     floor: 'top',     name: 'Napoli Express',kind: 'Pizza',             color: '#2f8f4e', status: 'soon' },
-  { id: 'boba',       floor: 'top',     name: 'Boba Bar',      kind: 'Bubble tea',        color: '#a0629f', status: 'soon' },
-  { id: 'cone',       floor: 'top',     name: 'Cone Tower',    kind: 'Ice cream',         color: '#e58fb0', status: 'soon' },
-  { id: 'sky-cinema', floor: 'top',     name: 'Sky Cinema',    kind: 'Cinema',            color: '#31407f', status: 'soon' },
-  // Level 2 and -1 open in phase 2
-  { id: 'nest',       floor: 'level-2', name: 'Nest',          kind: 'Furniture',         color: '#b5763a', status: 'soon' },
-  { id: 'volt',       floor: 'level-2', name: 'Volt',          kind: 'Electronics',       color: '#3d5afe', status: 'soon' },
-  { id: 'groove',     floor: 'level-2', name: 'Groove Records',kind: 'Music',             color: '#8f2d56', status: 'soon' },
-  { id: 'page-bean',  floor: 'level-2', name: 'Page & Bean',   kind: 'Books & coffee',    color: '#6d4c41', status: 'soon' },
-  { id: 'arcade',     floor: 'level-2', name: 'Pixel Arcade',  kind: 'Games',             color: '#00a0a0', status: 'soon' },
-  { id: 'station',    floor: 'level-b1',name: 'Parking & Station', kind: 'Arrival',       color: '#546e7a', status: 'soon' },
-  { id: 'parcel',     floor: 'level-b1',name: 'Parcel Point',  kind: 'Click & collect',   color: '#f2a900', status: 'soon' },
-  { id: 'vita',       floor: 'level-b1',name: 'Vita+',         kind: 'Pharmacy',          color: '#2aa876', status: 'soon' },
+  shop('mega-stack','top','Mega Stack','Burger builder','#d62f3c','burger','diner','Stack it as high as you dare. Then eat it.',['burger','fries','shake']),
+  shop('napoli','top','Napoli Express','Pizza','#2f8f4e','mixer','mandolin','Your dough, your toppings, ninety seconds in the oven.',['pizza','pizza','pizza']),
+  shop('boba','top','Boba Bar','Bubble tea','#a0629f','mixer','kpop','Tea, milk, pearls. Layer it your way.',['boba','boba','boba']),
+  shop('cone','top','Cone Tower','Ice cream','#d4658f','mixer','summer','How many scoops is too many?',['cone','cone','cone']),
+  shop('spice','top','Spice Route','Street food','#c8641b','mixer','mideast','Choose the sauce. Respect the thermometer.',['wrap','fries','wrap']),
+  shop('grind','top','Daily Grind','Coffee','#7b4a2d','mixer','jazz','Pick the bean and the milk.',['cup','cup','cup']),
+  shop('sky-cinema','top','Sky Cinema','Cinema','#31407f','cinema','epic','Choose your seat under the glass.',['ticket','popcorn','ticket']),
+  shop('stage','top','Main Stage','Events','#b0368c','stage','party','See what is on, save your place.',['mic','lights','ticket']),
+  soon('photo','top','Glass Roof Photo Spot','Photobooth','#0096c7'), soon('wok','top','Night Wok','Noodles','#9d0208'),
 ];
 
 // ---------- 5. Products ----------
@@ -126,6 +145,81 @@ export const PRODUCTS = [
   // Mega Stack sides
   p('m1','mega-stack','Double-Cooked Fries', 4.5, 'fries', ['#d62f3c','#f2b632'], { food: true, desc: 'Crisp outside, fluffy inside.' }),
   p('m2','mega-stack','Vanilla Shake',       5.5, 'shake', ['#f7e6c8','#d62f3c'], { food: true, desc: 'Thick enough to hold the straw.' }),
+  // Vita+
+  p('v1','vita','Whey Vanilla 1 kg', 32, 'jar', ['#2aa876','#e9f7f1'], { tags: 'protein supplement sport gym', desc: '24 g protein per serving.' }),
+  p('v2','vita','Magnesium Night', 14, 'jar', ['#5c7fb8','#eaf0fa'], { tags: 'supplement sleep recovery', desc: 'For the evening after leg day.' }),
+  p('v3','vita','Daily Cream SPF 30', 19, 'cream', ['#f3d9a8','#2aa876'], { tags: 'skincare sun face', desc: 'Light, no white cast.' }),
+  p('v4','vita','Hydration Tabs', 9, 'jar', ['#ff8d3a','#fff0df'], { tags: 'electrolytes running sport drink', desc: 'Twenty tablets, citrus.' }),
+  // Move Store
+  p('mv1','move-store','Match Ball', 29, 'ball', ['#ffffff','#2374ab'], { tags: 'football soccer team', desc: 'Stitched, size 5.' }),
+  p('mv2','move-store','Court Racket', 79, 'racket', ['#e4572e','#f7f4ec'], { tags: 'tennis padel racket', desc: 'Light frame, forgiving head.' }),
+  p('mv3','move-store','Pace Runner', 89, 'runner', ['#2374ab','#f4f7fa','#ffb238'], { sizes: SHOE, tags: 'running shoes jogging', desc: 'Daily trainer for easy miles.' }),
+  p('mv4','move-store','Flow Mat', 35, 'mat', ['#8fb8a8','#4f7d6c'], { tags: 'yoga pilates stretching', desc: '6 mm, grippy both sides.' }),
+  p('mv5','move-store','Iron Pair 8 kg', 59, 'dumbbell', ['#31343c','#9aa0ad'], { tags: 'weights strength gym', desc: 'Two hex dumbbells.' }),
+  p('mv6','move-store','Trail Cap', 19, 'cap', ['#588157','#3a5a40'], { tags: 'running outdoor hat', desc: 'Dries fast, folds flat.' }),
+  p('mv7','move-store','Dry Tee', 24, 'tee', ['#2374ab','#174f78'], { sizes: WEAR, tags: 'running gym training shirt', desc: 'Moves sweat, not attention.' }),
+  // Fade
+  p('f1','fade','Matte Clay', 16, 'jar', ['#7a5230','#e7c27a'], { tags: 'hair styling', desc: 'Strong hold, no shine.' }),
+  p('f2','fade','Pocket Comb', 8, 'comb', ['#3a2a1c','#7a5230'], { tags: 'hair', desc: 'Cut from one sheet.' }),
+  // Second Life
+  p('s1','second-life','90s Track Jacket', 38, 'jacket', ['#2a7f9e','#f2b632'], { sizes: ['M','L'], tags: 'vintage sustainable', desc: 'One of a kind, very good condition.' }),
+  p('s2','second-life','Washed Cap', 12, 'cap', ['#8f5d5d','#6a3f3f'], { tags: 'vintage hat', desc: 'Softened by ten summers.' }),
+  p('s3','second-life','Leather Satchel', 45, 'bag', ['#8a5a2f','#5a3517'], { tags: 'vintage bag', desc: 'Repaired strap, great patina.' }),
+  p('s4','second-life','Faded Denim', 29, 'trousers', ['#7d9cc0','#5b7fa8'], { sizes: ['S','M','L'], tags: 'vintage jeans', desc: 'Broken in, never broken.' }),
+  // Glow Lab: step / skin are read by the routine builder
+  p('gw1','glow-lab','Cloud Cleanser', 15, 'bottle', ['#cfe6f5','#5c7fb8'], { step: 'cleanse', skin: ['dry','sensitive','normal'], desc: 'Milky, no tight feeling.' }),
+  p('gw2','glow-lab','Clear Gel Wash', 14, 'bottle', ['#b9e3c6','#2f8f4e'], { step: 'cleanse', skin: ['oily','combo'], desc: 'Salicylic, gentle daily.' }),
+  p('gw3','glow-lab','Dew Serum', 26, 'perfume', ['#f7c6d6','#c95c82'], { step: 'treat', goal: ['glow','hydration'], desc: 'Vitamin C and niacinamide.' }),
+  p('gw4','glow-lab','Calm Serum', 28, 'perfume', ['#d9d2f0','#7b4bc4'], { step: 'treat', goal: ['calm','spots'], desc: 'Azelaic acid and panthenol.' }),
+  p('gw5','glow-lab','Barrier Cream', 22, 'cream', ['#fbe3cf','#c95c82'], { step: 'night', skin: ['dry','sensitive','normal'], desc: 'Ceramides for the night.' }),
+  p('gw6','glow-lab','Air Gel Cream', 20, 'cream', ['#d7f0ee','#00858a'], { step: 'night', skin: ['oily','combo'], desc: 'Weightless moisture.' }),
+  p('gw7','glow-lab','Sun Veil SPF 50', 18, 'bottle', ['#ffe3a3','#ff8d3a'], { step: 'protect', skin: ['any'], desc: 'The step that matters most.' }),
+  p('gw8','glow-lab','Satin Lip Tint', 13, 'lipstick', ['#c95c82','#e7c27a'], { tags: 'makeup lips', desc: 'Sheer, buildable.' }),
+  // Scent Studio
+  ...[['Fresh','Citrus Rail','#f2d94e'],['Fresh','Wet Garden','#7cc48a'],['Fresh','Cold Linen','#a9d6f5'],['Romantic','Rose Letter','#e07a9b'],['Romantic','Peach Skin','#f4b08a'],['Romantic','Velvet Iris','#9a7fd0'],['Night Out','Amber Neon','#d9852f'],['Night Out','Black Cherry','#7a1f3d'],['Night Out','Smoke & Vinyl','#4a4660'],['Calm','Warm Cedar','#a5764a'],['Calm','White Tea','#dfe6d2'],['Calm','Sleepy Lavender','#a89bd6']].map(([mood, name, c], i) => p('pf' + (i + 1), 'scent', name, 48 + (i % 3) * 9, 'perfume', [c, '#2a2440'], { mood, tags: 'perfume fragrance ' + mood, desc: mood + ', 50 ml eau de parfum.' })),
+  // Lustre
+  p('l1','lustre','Plain Band Ring', 59, 'ring', ['#e7c27a','#fff'], { engrave: 14, tags: 'jewellery gift', desc: 'Engrave up to 14 letters.' }),
+  p('l2','lustre','Atrium Watch', 129, 'watch', ['#e7c27a','#23242b'], { engrave: 18, tags: 'watch gift', desc: 'Sapphire glass, leather strap.' }),
+  p('l3','lustre','Disc Pendant', 45, 'pendant', ['#e7c27a','#fff'], { engrave: 10, tags: 'necklace gift', desc: 'A small disc for a short word.' }),
+  // Nest
+  p('n1','nest','Cloud Sofa', 399, 'sofa', ['#c9a27a','#a37b52'], { tags: 'living room couch', desc: 'Three seats, washable cover.' }),
+  p('n2','nest','Arc Lamp', 79, 'lamp', ['#f2c14e','#3a3c45'], { tags: 'light', desc: 'Warm light over your shoulder.' }),
+  p('n3','nest','Wave Rug', 99, 'rug', ['#d9c7a8','#b5763a'], { tags: 'carpet', desc: 'Wool, 160 x 230.' }),
+  p('n4','nest','Oak Side Table', 69, 'table', ['#b5763a','#8a5526'], { tags: 'wood', desc: 'Solid oak, three legs.' }),
+  p('n5','nest','Rubber Plant', 29, 'plant', ['#3f8f4f','#b5763a'], { tags: 'green', desc: 'Very hard to kill.' }),
+  p('n6','nest','Reading Chair', 159, 'chair', ['#7d9c8a','#4d6b5a'], { tags: 'armchair', desc: 'Deep seat, high back.' }),
+  // Green Corner
+  p('gr1','green','Terracotta Pot', 14, 'pot', ['#c8693f','#964a28'], { tags: 'garden', desc: '24 cm, with saucer.' }),
+  p('gr2','green','Lavender', 9, 'plant', ['#8a7fc0','#c8693f'], { tags: 'garden flower', desc: 'Full sun, little water.' }),
+  p('gr3','green','Balcony Tomato', 7, 'plant', ['#d8392b','#3f8f4f'], { tags: 'garden vegetable', desc: 'Compact and generous.' }),
+  p('gr4','green','String Lights', 24, 'lights', ['#ffd25f','#3a3c45'], { tags: 'balcony decoration', desc: '10 m, solar.' }),
+  p('gr5','green','Folding Chair', 49, 'chair', ['#3f8f4f','#2b6537'], { tags: 'balcony', desc: 'Folds to 6 cm.' }),
+  // Volt: specs feed the comparison table
+  p('vo1','volt','Halo Headphones', 149, 'headphones', ['#3d5afe','#23242b'], { group: 'Headphones', tags: 'audio music', specs: { Battery: '40 h', Weight: '250 g', 'Noise cancelling': 'Yes', Warranty: '2 years' }, desc: 'Quiet when you want it.' }),
+  p('vo2','volt','Pebble Buds', 79, 'headphones', ['#f4f1ea','#9aa0ad'], { group: 'Headphones', tags: 'audio music earbuds', specs: { Battery: '24 h', Weight: '48 g', 'Noise cancelling': 'No', Warranty: '2 years' }, desc: 'Small case, long day.' }),
+  p('vo3','volt','Studio Cans', 219, 'headphones', ['#23242b','#e4572e'], { group: 'Headphones', tags: 'audio music', specs: { Battery: '60 h', Weight: '290 g', 'Noise cancelling': 'Adaptive', Warranty: '3 years' }, desc: 'Flat sound, deep pads.' }),
+  p('vo4','volt','Lumen Phone', 499, 'phone', ['#2a2350','#7b4bc4'], { group: 'Phones', tags: 'mobile smartphone', specs: { Battery: '30 h', Weight: '172 g', Screen: '6.2 in', Warranty: '2 years' }, desc: 'A great camera in a small body.' }),
+  p('vo5','volt','Lumen Max', 699, 'phone', ['#12805c','#a5e8cf'], { group: 'Phones', tags: 'mobile smartphone', specs: { Battery: '41 h', Weight: '211 g', Screen: '6.8 in', Warranty: '2 years' }, desc: 'More screen, more battery.' }),
+  p('vo6','volt','Brick Speaker', 89, 'speaker', ['#e4572e','#23242b'], { group: 'Speakers', tags: 'audio music bluetooth', specs: { Battery: '20 h', Weight: '640 g', Waterproof: 'Yes', Warranty: '2 years' }, desc: 'Loud for its size.' }),
+  // Groove Records
+  p('gv1','groove','Glasshouse Nights LP', 27, 'vinyl', ['#8f2d56','#f2c14e'], { tags: 'record album synthwave', desc: 'Synthwave, 180 g.' }),
+  p('gv2','groove','Slow Tram LP', 24, 'vinyl', ['#2a7f9e','#f7f5f0'], { tags: 'record album lofi', desc: 'Lo-fi, recorded on tape.' }),
+  p('gv3','groove','Vistula Brass LP', 26, 'vinyl', ['#b8912f','#23242b'], { tags: 'record album jazz', desc: 'Jazz quintet, live.' }),
+  // Page & Bean
+  p('b1','page-bean','The Escalator Keeper', 15, 'book', ['#31407f','#f2c14e'], { tags: 'novel fiction', desc: 'A quiet novel about moving stairs.' }),
+  p('b2','page-bean','Rain, Third Edition', 13, 'book', ['#5c7fb8','#eaf0fa'], { tags: 'novel fiction', desc: 'Short stories for wet afternoons.' }),
+  p('b3','page-bean','How to Leave a Party', 17, 'book', ['#c9417f','#fff0f6'], { tags: 'essays humour', desc: 'Essays for the socially tired.' }),
+  p('b4','page-bean','Filter Coffee', 3.5, 'cup', ['#7b4a2d','#fff'], { food: true, tags: 'drink coffee', desc: 'Refills while you read.' }),
+  // Pixel Arcade
+  p('a1','arcade','Retro Pad', 35, 'gamepad', ['#00858a','#e4572e'], { tags: 'gaming controller', desc: 'Works with everything.' }),
+  p('a2','arcade','Blob Plush', 18, 'plush', ['#f4a261','#e76f51'], { tags: 'toy gift', desc: 'Soft, round, slightly worried.' }),
+  // Food court
+  p('np1','napoli','Margherita', 8.5, 'pizza', ['#f7d774','#d8392b'], { food: true, tags: 'eat food lunch dinner pizza', desc: 'Tomato, mozzarella, basil.' }),
+  p('bb1','boba','Brown Sugar Classic', 5.5, 'boba', ['#d9b48a','#3a2a1c'], { food: true, tags: 'drink tea bubble', desc: 'Warm pearls, cold milk.' }),
+  p('ct1','cone','Two-Scoop Cone', 4.5, 'cone', ['#f7c6d6','#b9e3c6'], { food: true, tags: 'eat dessert ice cream', desc: 'Any two flavours.' }),
+  p('sp1','spice','House Wrap', 7.5, 'wrap', ['#e8c98f','#6fb544'], { food: true, tags: 'eat food lunch kebab', desc: 'Chicken or falafel.' }),
+  p('dg1','grind','Flat White', 4, 'cup', ['#7b4a2d','#fff'], { food: true, tags: 'drink coffee', desc: 'Double shot, silky milk.' }),
+  p('kc1','sky-cinema','Popcorn Bucket', 5, 'popcorn', ['#d62f3c','#f7e6a8'], { food: true, tags: 'cinema snack', desc: 'Salted, sweet or both.' }),
 ];
 
 // ---------- 6. Bookable services ----------
@@ -136,6 +230,10 @@ export const SERVICES = [
   { id: 'sv4', shop: 'glam-studio', name: 'Party Look',        price: 55, min: 60,  desc: 'Glow skin and a statement eye or lip.', times: ['10:00','12:00','14:00','16:00','18:00','19:30'] },
   { id: 'sv5', shop: 'glam-studio', name: 'Wedding Guest',     price: 79, min: 75,  desc: 'Soft, photo-proof, all-day wear.',     times: ['08:00','09:30','11:00','13:00'] },
   { id: 'sv6', shop: 'glam-studio', name: 'Photoshoot',        price: 95, min: 90,  desc: 'Camera-ready make-up with touch-up kit.', times: ['09:00','11:30','14:30','17:00'] },
+  { id: 'sv7', shop: 'fade', name: 'Haircut', price: 25, min: 40, desc: 'Wash, cut and style.', times: ['10:00','11:00','12:30','15:00','17:00','18:30'] },
+  { id: 'sv8', shop: 'fade', name: 'Cut & Beard', price: 38, min: 60, desc: 'Haircut, beard shape, hot towel.', times: ['10:30','13:00','16:00','18:00'] },
+  { id: 'sv9', shop: 'green', name: 'Balcony Care Visit', price: 35, min: 60, desc: 'Watering, pruning and feeding at home.', times: ['09:00','11:00','14:00','16:00'] },
+  { id: 'sv10', shop: 'green', name: 'Spring Set-up', price: 89, min: 150, desc: 'Soil, plants and pots installed.', times: ['09:00','13:00'] },
 ];
 
 // ---------- 7. AI Stylist (rule based, no API) ----------
@@ -190,4 +288,165 @@ export const HIGHLIGHTS = [
   { shop: 'thread',     title: 'Get dressed in four taps',  text: 'The AI Stylist builds three outfits for your plans and budget.', cta: 'Meet the stylist' },
   { shop: 'mega-stack', title: 'Beat a 27.4 cm burger',     text: 'Stack eight layers or more and unlock 10% off in the shops.',   cta: 'Start stacking' },
   { shop: 'forge-gym',  title: 'Train with us this week',   text: 'Personal training, Pilates and group classes with live slots.', cta: 'See free slots' },
+];
+
+// ---------- 11. Cross-selling ("Complete the look" / "Frequently bought together") ----------
+export const CROSS = {
+  'sole-club': ['sc8','t9','mv6'], thread: ['t19','t21','l3'], 'forge-gym': ['v1','mv7','v4'], vita: ['g1','g2','gw7'], 'move-store': ['v4','g1','sc8'], fade: ['f1','f2','pf10'],
+  'second-life': ['t19','s2','s3'], 'glow-lab': ['gw7','gl3','gw8'], scent: ['l3','gl1','gw3'], lustre: ['pf4','t18','l3'], 'glam-studio': ['gl2','gw8','gw3'],
+  nest: ['n5','n2','gr4'], green: ['gr1','gr4','n5'], volt: ['vo6','gv1','a1'], groove: ['vo1','vo6','gv3'], 'page-bean': ['b4','n6','b2'], arcade: ['a2','vo2','kc1'],
+  'mega-stack': ['m1','m2','kc1'], napoli: ['bb1','ct1','m1'], boba: ['ct1','b2','a2'], cone: ['dg1','kc1','bb1'], spice: ['m1','bb1','ct1'], grind: ['b1','ct1','b3'], 'sky-cinema': ['kc1','m2','m1'],
+};
+
+// ---------- 12. Onboarding "Vibe check" ----------
+export const VIBE = {
+  questions: [
+    { key: 'interest', ask: 'What are you here for?', options: [['style','Style'],['sport','Sport'],['food','Food'],['home','Home & tech'],['fun','Just hanging out']] },
+    { key: 'company',  ask: 'Who are you with?',      options: [['solo','Just me'],['couple','My partner'],['friends','Friends'],['family','Family']] },
+    { key: 'budget',   ask: 'What is the budget?',    options: [['low','Under €50'],['mid','€50 to €150'],['high','€150 and up']] },
+  ],
+  shops: {
+    style: ['thread','glow-lab','lustre','second-life'], sport: ['move-store','forge-gym','sole-club'], food: ['mega-stack','boba','napoli'],
+    home: ['nest','volt','green'], fun: ['arcade','groove','sky-cinema'],
+    solo: ['page-bean','forge-gym'], couple: ['sky-cinema','scent'], friends: ['mega-stack','arcade'], family: ['cone','wheel'],
+    low: ['second-life','wheel'], mid: ['thread','groove'], high: ['lustre','volt'],
+  },
+};
+
+// ---------- 13. Level -1 ----------
+export const WHEEL = [ // weight = relative probability
+  { label: '+20 points', points: 20, weight: 3, color: '#ffb238' }, { label: '5% off', coupon: 'WHEEL5', weight: 3, color: '#2374ab' },
+  { label: '+50 points', points: 50, weight: 2, color: '#d1493f' }, { label: 'Free delivery', coupon: 'FREESHIP', weight: 2, color: '#2aa876' },
+  { label: '+10 points', points: 10, weight: 3, color: '#7b4bc4' }, { label: '15% off', coupon: 'WHEEL15', weight: 1, color: '#c9417f' },
+];
+export const DEPARTURES = [['Gdańsk Główny','3','+12 min'],['Kraków Główny','1','+18 min'],['Poznań Główny','4','+25 min'],['Łódź Fabryczna','2','+31 min']];
+
+// ---------- 14. Level 0 ----------
+export const DROP = { product: 'sc5', title: 'Night Tram, 100 pairs', weekday: 5, hour: 18 };  // every Friday at 18:00
+export const ATHLETE = {
+  questions: [
+    { key: 'when', ask: 'When do you move?', options: [['run','Sunrise'],['team','After class'],['zen','Whenever it is quiet'],['power','Late at night']] },
+    { key: 'with', ask: 'With whom?', options: [['team','My team'],['run','Headphones'],['zen','Nobody'],['power','A spotter']] },
+    { key: 'why',  ask: 'Why do you do it?', options: [['zen','To slow down'],['power','To get stronger'],['run','To clear my head'],['team','To win']] },
+    { key: 'where',ask: 'Where?', options: [['run','By the river'],['power','In the gym'],['team','On a court'],['zen','On the floor']] },
+    { key: 'after',ask: 'And after?', options: [['power','Protein'],['zen','Tea'],['team','Pizza together'],['run','A long shower']] },
+  ],
+  results: { run: { name: 'The River Runner', products: ['mv3','v4','mv6'] }, team: { name: 'The Team Spark', products: ['mv1','mv2','mv7'] }, zen: { name: 'The Quiet Mover', products: ['mv4','v2','g1'] }, power: { name: 'The Night Lifter', products: ['mv5','v1','mv7'] } },
+};
+export const STEPS = { goal: 10000, seconds: 20 };   // simulated walk
+export const CUTS = [['buzz','Buzz'],['fade','Low fade'],['crop','Textured crop'],['curls','Loose curls'],['part','Side part']];
+
+// ---------- 15. Level 1 ----------
+export const ROUTINE = {
+  questions: [
+    { key: 'skin', ask: 'How does your skin feel by noon?', options: [['dry','Tight'],['oily','Shiny'],['combo','Shiny in the middle'],['normal','Fine'],['sensitive','Easily red']] },
+    { key: 'goal', ask: 'What do you want most?', options: [['glow','Glow'],['hydration','Hydration'],['calm','Less redness'],['spots','Fewer spots']] },
+    { key: 'sun',  ask: 'How much sun do you get?', options: [['low','Mostly indoors'],['high','Outside a lot']] },
+    { key: 'time', ask: 'How long is your routine?', options: [['short','Two minutes'],['full','I enjoy it']] },
+  ], discountPct: 10,
+};
+export const MOODS = { Fresh: 'fresh', Romantic: 'romantic', 'Night Out': 'nightout', Calm: 'calm' };  // mood -> MUSIC key
+export const ENGRAVING = { fee: 8, metals: [['Gold','#e7c27a'],['Silver','#cfd5df'],['Rose','#e3a995']] };
+export const SECONDHAND = { categories: [['tee','T-shirt'],['jacket','Jacket'],['trousers','Trousers'],['bag','Bag'],['cap','Cap'],['boot','Shoes']], conditions: ['Like new','Very good','Good','Well loved'], litresSaved: 2700, pointsPerEuro: 2 };
+
+// ---------- 16. Level 2 ----------
+export const ROOM = { items: ['n1','n2','n3','n4','n5','n6'], discountPct: 5 };
+export const BALCONY = { items: ['gr1','gr2','gr3','gr4','gr5'], discountPct: 5 };
+export const TRACKS = [ // generated live, no recordings
+  ['Glass Elevator','synthwave'],['Platform Nine','hiphop'],['Slow Tram','lofi'],['Brass on the Vistula','jazz'],['Neon Pierogi','kpop'],['Sunday Parking','indie'],['Coin Slot','eightbit'],['Late Checkout','house'],
+].map(([title, genre], i) => ({ id: 'tr' + (i + 1), title, genre }));
+export const FIRST_PAGES = {
+  b1: 'Every morning, before the doors opened, Ida rode the escalator once in each direction. Up, to check that the day was still there. Down, to check that she was. In thirty years it had stopped only twice, and both times she had been the one to notice the silence.',
+  b2: 'The umbrella had belonged to three people before it belonged to Marek, and it remembered all of them. It opened slowly for the first, loudly for the second. For Marek it opened only indoors, which he took, at the start, for a joke.',
+  b3: 'There are four honest ways to leave a party, and I have used none of them. I have left through kitchens. I have left by taking the bins out. Once, in Wrocław, I left by being asked to fetch ice and buying a house.',
+};
+export const ARCADE = { seconds: 15, leaderboard: [{ name: 'Ana (demo)', score: 26 }, { name: 'Tomek (demo)', score: 21 }, { name: 'Giulia (demo)', score: 15 }] };
+
+// ---------- 17. Food builders (mixer.js): groups of options, `max` picks per group ----------
+const o = (id, name, price, color) => ({ id, name, price, color });
+export const MIXERS = {
+  napoli: { type: 'pizza', noun: 'pizza', base: 6, done: 'Into the oven', groups: [
+    { key: 'sauce', name: 'Sauce', max: 1, options: [o('tomato','Tomato',0,'#d8392b'), o('white','White',0,'#f6ecd2'), o('pesto','Pesto',1,'#7fa650')] },
+    { key: 'top', name: 'Toppings', max: 6, options: [o('mozz','Mozzarella',1,'#fff8e6'), o('basil','Basil',0.3,'#3f8f4f'), o('salami','Spicy salami',1.5,'#a82a22'), o('mush','Mushrooms',0.8,'#c9b394'), o('olive','Olives',0.7,'#3a3a3a'), o('pepper','Peppers',0.8,'#f2b632'), o('ham','Ham',1.4,'#f1a7a0'), o('rocket','Rocket',0.6,'#6fb544')] } ] },
+  boba: { type: 'boba', noun: 'bubble tea', base: 3.5, done: 'Seal the cup', groups: [
+    { key: 'tea', name: 'Tea', max: 1, options: [o('black','Black tea',0,'#a8642f'), o('matcha','Matcha',0.5,'#8fb95a'), o('taro','Taro',0.5,'#b79ad6'), o('mango','Mango',0.5,'#f7b13c'), o('berry','Berry',0.5,'#d2527f')] },
+    { key: 'milk', name: 'Milk', max: 1, options: [o('none','No milk',0,'transparent'), o('whole','Whole',0.4,'#fff6e6'), o('oat','Oat',0.6,'#f0dfc0'), o('coco','Coconut',0.6,'#ffffff')] },
+    { key: 'pearl', name: 'Pearls', max: 2, options: [o('brown','Brown sugar',0.7,'#2b1a10'), o('popping','Popping mango',0.8,'#ff9a2e'), o('lychee','Lychee jelly',0.8,'#f7dfe6')] } ] },
+  cone: { type: 'cone', noun: 'cone', base: 1.5, done: 'Hand it over', groups: [
+    { key: 'scoop', name: 'Scoops, stacked in order', max: 6, repeat: true, options: [o('vanilla','Vanilla',1.5,'#fbeec4'), o('straw','Strawberry',1.5,'#f191a9'), o('choco','Chocolate',1.5,'#6b3f25'), o('pist','Pistachio',1.8,'#a9c88a'), o('lemon','Lemon',1.5,'#f7e36b'), o('blue','Blueberry',1.8,'#7d7fc9')] },
+    { key: 'extra', name: 'Extras', max: 2, options: [o('sprinkle','Sprinkles',0.4,'#ff5d8f'), o('sauce','Hot chocolate',0.6,'#3d2314')] } ] },
+  spice: { type: 'wrap', noun: 'wrap', base: 6.5, done: 'Wrap it', groups: [
+    { key: 'fill', name: 'Filling', max: 1, options: [o('chicken','Chicken',0,'#c98a4b'), o('falafel','Falafel',0,'#8a6b2e'), o('halloumi','Halloumi',1,'#f4e2a6')] },
+    { key: 'sauce', name: 'Sauces', max: 4, options: [{ ...o('garlic','Garlic yoghurt',0.3,'#fff'), heat: 0 }, { ...o('harissa','Harissa',0.4,'#d0432a'), heat: 2 }, { ...o('green','Green chilli',0.4,'#6fb544'), heat: 3 }, { ...o('lava','House lava',0.6,'#8b0f0f'), heat: 5 }] },
+    { key: 'salad', name: 'Salad', max: 3, options: [o('lettuce','Lettuce',0,'#7cc15a'), o('tomato','Tomato',0,'#d8392b'), o('onion','Red onion',0,'#8f4a8c')] } ] },
+  grind: { type: 'coffee', noun: 'coffee', base: 3, done: 'Pour it', groups: [
+    { key: 'bean', name: 'Bean', max: 1, options: [o('eth','Ethiopia, floral',0,'#8a5a34'), o('bra','Brazil, nutty',0,'#6b4023'), o('sum','Sumatra, dark',0.3,'#3f2413')] },
+    { key: 'milk', name: 'Milk', max: 1, options: [o('none','Black',0,'transparent'), o('whole','Whole',0.5,'#fff3de'), o('oat','Oat',0.7,'#f0dfc0')] },
+    { key: 'art', name: 'Latte art', max: 1, options: [o('heart','Heart',0,'#fff'), o('leaf','Leaf',0,'#fff'), o('star','Star',0,'#fff')] } ] },
+};
+
+// ---------- 18. Cinema and events ----------
+export const FILMS = [
+  { id: 'fm1', title: 'The Last Tram Home', kind: 'Drama, 104 min', colors: ['#1b1c4e','#ffb238'], times: ['16:30','19:15','21:45'], line: 'A driver, a suitcase, one night.' },
+  { id: 'fm2', title: 'Orbit of Two', kind: 'Sci-fi, 128 min', colors: ['#0b3954','#ff6663'], times: ['17:00','20:00'], line: 'Space is big. Their cabin is not.' },
+  { id: 'fm3', title: 'Pigeon Detective', kind: 'Family comedy, 92 min', colors: ['#588157','#f7d774'], times: ['14:00','16:00','18:00'], line: 'He works for crumbs.' },
+];
+export const CINEMA = { seatPrice: 9, rows: 6, cols: 10, maxSeats: 6, dinner: { price: 8, name: 'Dinner upgrade (burger, fries, shake)' } };
+export const EVENTS_CAL = [ // inDays = days from today
+  { id: 'ev1', title: 'DJ set under the glass', inDays: 1, time: '20:00', place: 'Main Stage', music: 'house' },
+  { id: 'ev2', title: 'Second Life fashion show', inDays: 3, time: '18:30', place: 'Main Stage', music: 'indie' },
+  { id: 'ev3', title: 'Live shopping: winter looks', inDays: 5, time: '19:00', place: 'Main Stage', music: 'kpop' },
+];
+export const BOOK_CLUB = { id: 'bookclub', title: 'Book club: The Escalator Keeper', inDays: 12, time: '18:00', place: 'Page & Bean' };
+
+// ---------- 19. Vibe Engine. Patterns are 16 steps; chords are semitones from the root ----------
+const M = (name, bpm, o) => ({ name, bpm, vol: 0.5, k: '', s: '', h: '', chords: [[0,3,7],[5,8,12],[3,7,10],[-2,2,5]], bass: 'triangle', lead: null, density: 0, root: 45, amb: null, ...o });
+const MAJ = [[0,4,7],[9,12,16],[5,9,12],[7,11,14]], JZ = [[2,5,9,12],[7,11,14,17],[0,4,7,11],[9,12,16,19]], FOUR = 'x...x...x...x...', BACK = '....x.......x...', OFF = '..x...x...x...x.', EIGHT = 'x.x.x.x.x.x.x.x.';
+export const MUSIC = {
+  atrium:   M('Atrium ambience', 72, { amb: 'crowd', pad: true, chords: MAJ, vol: 0.4, bass: null, lead: 'sine', density: 0.12 }),
+  station:  M('Station hall', 70, { amb: 'station', pad: true, bass: null, vol: 0.4 }),
+  pharmacy: M('Almost silence', 60, { lead: 'sine', density: 0.06, chords: MAJ, bass: null, vol: 0.25 }),
+  carnival: M('Funfair', 150, { chords: MAJ, k: 'x.....x.....x...', s: '..x.x...x.x...x.', lead: 'square', density: 0.5, vol: 0.4 }),
+  hiphop:   M('Hip-hop', 86, { k: 'x......x..x.....', s: BACK, h: 'x.x.x.xxx.x.x.xx', bass: 'sine', lead: 'triangle', density: 0.18, root: 41 }),
+  electro:  M('Electronic', 124, { k: FOUR, s: BACK, h: OFF, bass: 'sawtooth', lead: 'sawtooth', density: 0.22 }),
+  workout:  M('Workout', 138, { k: FOUR, s: BACK, h: EIGHT, bass: 'sawtooth', drive: true, lead: 'square', density: 0.2, vol: 0.75, root: 40 }),
+  soul:     M('Soul', 92, { k: 'x.....x.x.......', s: BACK, h: EIGHT, chords: JZ, pad: true, bass: 'triangle' }),
+  house:    M('House', 120, { k: FOUR, s: BACK, h: OFF, bass: 'triangle', pad: true, lead: 'triangle', density: 0.16 }),
+  indie:    M('Indie', 104, { k: 'x...x.x.x...x.x.', s: BACK, h: EIGHT, chords: MAJ, pluck: true }),
+  chill:    M('Chill pop', 96, { k: 'x.......x.x.....', s: BACK, h: OFF, chords: MAJ, pad: true, lead: 'sine', density: 0.18 }),
+  fresh:    M('Fresh', 108, { chords: MAJ, pluck: true, lead: 'sine', density: 0.25, amb: 'birds' }),
+  romantic: M('Romantic', 70, { chords: JZ, pad: true, lead: 'sine', density: 0.2 }),
+  nightout: M('Night out', 122, { k: FOUR, s: BACK, h: OFF, bass: 'sawtooth', pad: true }),
+  calm:     M('Calm', 60, { chords: MAJ, pad: true, bass: null, lead: 'sine', density: 0.08, vol: 0.4 }),
+  jazz:     M('Jazz', 112, { h: 'x...x.x.x...x.x.', k: 'x.......x.......', chords: JZ, walk: true, pluck: true, lead: 'triangle', density: 0.22 }),
+  acoustic: M('Acoustic', 88, { chords: MAJ, pluck: true, vol: 0.45 }),
+  nature:   M('Garden', 60, { amb: 'birds', bass: null, pad: true, chords: MAJ, vol: 0.4 }),
+  synthwave:M('Synthwave', 104, { k: FOUR, s: BACK, h: EIGHT, bass: 'sawtooth', drive: true, pad: true, lead: 'square', density: 0.16 }),
+  lofi:     M('Lo-fi', 76, { k: 'x......x..x.....', s: BACK, h: EIGHT, chords: JZ, pad: true }),
+  lofirain: M('Lo-fi and rain', 74, { k: 'x......x..x.....', s: BACK, chords: JZ, pad: true, amb: 'rain', vol: 0.35 }),
+  eightbit: M('8-bit', 140, { k: FOUR, s: BACK, chords: MAJ, bass: 'square', lead: 'square', density: 0.55, vol: 0.35 }),
+  diner:    M("'50s diner", 150, { k: FOUR, s: BACK, h: 'x..xx..xx..xx..x', chords: [[0,4,7],[0,4,7],[5,9,12],[7,11,14]], walk: true, pluck: true }),
+  mandolin: M('Mandolin', 116, { chords: MAJ, pluck: true, lead: 'triangle', density: 0.6, tremolo: true, bass: 'triangle' }),
+  kpop:     M('K-pop beat', 126, { k: 'x...x...x...x.x.', s: BACK, h: EIGHT, chords: MAJ, pad: true, bass: 'sawtooth', lead: 'square', density: 0.3 }),
+  summer:   M('Summer pop', 110, { k: FOUR, s: BACK, h: OFF, chords: MAJ, pluck: true, lead: 'sine', density: 0.25 }),
+  mideast:  M('Spice road', 100, { k: 'x..x....x.......', s: '......x...x...x.', h: EIGHT, chords: [[0,1,7],[0,4,7],[1,5,8],[0,4,7]], lead: 'sawtooth', density: 0.35 }),
+  epic:     M('Score', 80, { k: 'x...............', chords: [[0,3,7],[-4,0,3],[3,7,10],[-2,2,5]], pad: true, bass: 'sawtooth' }),
+  party:    M('Stage party', 128, { k: FOUR, s: BACK, h: OFF, bass: 'sawtooth', pad: true, lead: 'sawtooth', density: 0.25, vol: 0.6 }),
+};
+
+// ---------- 20. Search and Info Point vocabulary ----------
+export const SYNONYMS = {
+  shoes: ['sneaker','runner','boot','trainers','hightop'], shoe: ['sneaker','runner','boot','trainers'], sneakers: ['sneaker','runner','hightop'], running: ['runner','run','pace'], pants: ['trousers','jeans','chinos'],
+  eat: ['food','pizza','burger','wrap','street'], hungry: ['food','pizza','burger','wrap'], lunch: ['food','pizza','burger'], dinner: ['food','pizza','burger'], drink: ['coffee','tea','shake'], coffee: ['cup','coffee','filter'],
+  gift: ['jewellery','plush','perfume','book'], present: ['jewellery','plush','perfume'], movie: ['cinema'], film: ['cinema'], gym: ['gym','training','weights'], haircut: ['barber','haircut'], hair: ['barber','haircut','hair'],
+  makeup: ['make-up','lipstick','lips'], skin: ['skincare','serum','cream'], couch: ['sofa'], plant: ['plant','garden'], music: ['records','vinyl','headphones'], phone: ['smartphone'], clothes: ['fashion','vintage'], tshirt: ['tee'], games: ['arcade','gaming'],
+};
+export const FAQ = [
+  { intent: 'hours',   words: ['open','close','hours','closing'],  answer: 'The shops are open 9:00 to 22:00, Warsaw time. Forge Gym never closes.', shop: null },
+  { intent: 'parking', words: ['parking','park','car','garage'],   answer: 'Parking is on Level -1. You get 4 free hours with a cinema ticket.', shop: 'station' },
+  { intent: 'train',   words: ['train','station','metro'],         answer: 'The station exit is on Level -1.', shop: 'station' },
+  { intent: 'delivery',words: ['delivery','parcel','pickup','collect','locker','order'], answer: 'Choose home delivery, parcel locker or pick up, and follow your order at Parcel Point.', shop: 'parcel' },
+  { intent: 'sell',    words: ['sell','swap','secondhand','used'], answer: 'You can list clothes for points at Second Life.', shop: 'second-life' },
+  { intent: 'coupon',  words: ['coupon','discount','deal','win'],  answer: 'Try one free spin at the Lucky Wheel, or use WELCOME10 at checkout.', shop: 'wheel' },
+  { intent: 'food',    words: ['eat','food','hungry','lunch','dinner'], answer: 'The food court is on the top floor. Popular today:', shop: 'mega-stack' },
 ];

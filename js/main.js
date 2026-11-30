@@ -12,6 +12,10 @@ import { floorView } from './views/floor.js';
 import { shopView } from './views/shop.js';
 import { checkout, confirmation } from './views/checkout.js';
 import { product, addProduct } from './cart.js';
+import { checkDrops } from './ui/wishlist.js';
+import { openVibe } from './ui/onboarding.js';
+import { stamp } from './loyalty.js';
+import { play, unlock } from './audio.js';
 
 document.documentElement.dataset.time = dayPhase();
 setInterval(() => { document.documentElement.dataset.time = dayPhase(); }, 300000);
@@ -45,9 +49,9 @@ async function route() {
   stop?.(); stop = null;
   let el;
   try {
-    if (shop) el = await shopView(shop);
+    if (shop) { el = await shopView(shop); stop = el.stop || null; }
     else if (floor) el = floorView(floor);
-    else if (a === 'checkout') el = checkout();
+    else if (a === 'checkout') { el = checkout(); stop = el.stop; }
     else if (a === 'order') el = confirmation(b);
     else { const r = atrium(); el = r.el; stop = r.stop; }
   } catch (err) {
@@ -58,6 +62,8 @@ async function route() {
   view.replaceChildren(el);
   view.classList.remove('in'); void view.offsetWidth; view.classList.add('in');
   scrollTo(0, 0);
+  play(shop?.music || floor?.music || (a === 'checkout' || a === 'order' ? 'calm' : 'atrium'));
+  if (shop) stamp(shop.id);
   const title = shop?.name || floor?.name || { checkout: 'Checkout', order: 'Order' }[a] || 'Atrium';
   document.title = `${title} | Go For It`;
   $('#where').textContent = title;
@@ -85,13 +91,15 @@ function sharedCart() {
 }
 
 function start(returning) {
-  if (!$('header.top')) { const [head, bottom] = header(); $('#app').prepend(head); $('#app').append(bottom); }
+  if (!$('header.top')) { const [head, bottom, info] = header(); $('#app').prepend(head); $('#app').append(bottom, info); }
   addEventListener('hashchange', route);
   route();
   applyPM();
   if (returning === true) toast(`Welcome back, +${RULES.points.checkin} points`, '👋');
   inviteBar();
+  checkDrops(); setInterval(checkDrops, 5000);
+  if (!state.onboarded && returning !== undefined) setTimeout(() => { if (!state.onboarded && context.floor === 'atrium') openVibe(route); }, 900);
 }
 const newLink = new URLSearchParams(location.search).get('ref');
 if (newLink && newLink !== state.refCode && !state.invitedBy) endSession();   // an invite always shows the entrance
-if (sessionActive()) start(); else document.body.append(entrance(start));
+if (sessionActive()) start(undefined); else document.body.append(entrance(r => { unlock(); start(r); }));

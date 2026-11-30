@@ -65,7 +65,7 @@ export const EVENTS = {
   referral_signup:  e(F, 'Invite claim', 'ref_code, reward', 'Conversions (c) for K'),
   referral_purchase:e(F, 'First invited order', 'ref_code, value', 'Referred revenue'),
   // Revenue
-  select_item:      e(R, 'Product card', 'item_list_id, items', 'List to item click-through'),
+  select_item:      e(R, 'Product card, recommendations', 'item_list_id, recommendation_source', 'List to item click-through'),
   compare_items:    e(R, 'Comparison', 'items', 'Consideration'),
   add_to_cart:      e(R, 'Add buttons', 'currency, value, items', 'Cart rate'),
   remove_from_cart: e(R, 'Cart', 'currency, value, items', 'Cart friction'),
@@ -94,6 +94,7 @@ export function endSession() { session = null; store.set('gfi_session', null); }
 const blank = () => ({ counts: {}, sessions: 0, newUsers: 0, returning: 0, activated: 0, revenue: 0, points: 0 });
 let m = Object.assign(blank(), store.get('gfi_metrics', {}));
 let log = store.get('gfi_log', []);
+if (!Array.isArray(log)) log = [];
 const subs = new Set();
 export const onTrack = fn => { subs.add(fn); return () => subs.delete(fn); };
 export const getLog = () => log;

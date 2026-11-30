@@ -1,7 +1,7 @@
 // Points, levels and referral. Sharing only gives pending points: the reward is paid on conversion.
 import { state, save, quarter } from './state.js';
 import { track, level, quarterSpend } from './tracking.js';
-import { RULES } from './data.js';
+import { RULES, SHOPS, COUPONS } from './data.js';
 import { toast } from './ui/dom.js';
 
 export function earn(points, reason, quiet) {
@@ -54,4 +54,28 @@ export function simulateFriend() {
   earn(RULES.points.referralReward + unlocked, 'referral_signup', true);
   toast(`A friend joined: +${RULES.points.referralReward + unlocked} points and €${RULES.referralCredit} credit`, '🎉');
   return true;
+}
+
+// ---------- coupons and Mall Passport ----------
+export function winCoupon(code, origin) {
+  if (!state.coupons.includes(code)) { state.coupons.push(code); save(); }
+  track('coupon_won', { coupon: code, origin });
+  toast(`${code}: ${COUPONS[code].label}`, '🏷️');
+}
+export function passport() {
+  if (state.passport.season !== quarter()) { state.passport = { season: quarter(), stamps: [], done: false }; save(); }
+  const floors = new Set(state.passport.stamps.map(id => SHOPS.find(s => s.id === id)?.floor));
+  return { ...state.passport, floors: floors.size };
+}
+export function stamp(shopId) {
+  if (passport().stamps.includes(shopId)) return;
+  state.passport.stamps.push(shopId); save();
+  const p = passport();
+  track('stamp_collected', { shop: shopId, stamps: p.stamps.length, floors: p.floors });
+  earn(RULES.points.stamp, 'passport_stamp', true);
+  if (!p.done && p.stamps.length >= RULES.passport.stamps && p.floors >= RULES.passport.floors) {
+    state.passport.done = true; save();
+    track('passport_complete', { season: p.season });
+    winCoupon(RULES.passport.coupon, 'mall_passport');
+  } else if (!p.done) toast(`Passport stamp ${p.stamps.length}`, '🛂');
 }

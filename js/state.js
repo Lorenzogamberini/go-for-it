@@ -16,15 +16,28 @@ function fresh() {
     points: 0, pendingPoints: 0, spend: {}, orders: [], bookings: [], waitlist: [],
     invites: 0, joins: 0, invitedBy: null, inviteClaimed: false, inviteFirstOrder: false,
     checkoutOpen: false, bestBurger: 0, daily: {}, pm: false,
+    muted: false, vibe: null, onboarded: false, wishlist: [], drops: {}, passport: { season: '', stamps: [], done: false },
+    listings: [], playlist: [], rsvps: [], raffles: [], challenge: null, shipPref: null, gameBest: 0, compare: [], parkedAt: null,
   };
 }
-export const state = Object.assign(fresh(), store.get(KEY, {}));
+// Keep only stored values with the expected shape, so damaged storage can never break the site
+function load() {
+  const base = fresh(), saved = store.get(KEY, {}) || {};
+  for (const k of Object.keys(base)) {
+    const v = saved[k], d = base[k];
+    if (v === undefined) continue;
+    if (d !== null && (v === null || typeof v !== typeof d || Array.isArray(v) !== Array.isArray(d))) continue;
+    base[k] = v;
+  }
+  return base;
+}
+export const state = load();
 
 const listeners = new Set();
 export const subscribe = fn => { listeners.add(fn); return () => listeners.delete(fn); };
 export function save() { store.set(KEY, state); listeners.forEach(fn => fn(state)); }
 // New anonymous visitor on the same device: KPI counters survive, user data does not.
-export function newVisitor() { store.set(KEY, { ...fresh(), pm: state.pm }); store.set('gfi_session', null); }
+export function newVisitor() { store.set(KEY, { ...fresh(), pm: state.pm, muted: state.muted }); store.set('gfi_session', null); }
 // True the first time it is called for a key on a given day (used to cap repeat rewards).
 export function oncePerDay(key) {
   const today = new Date().toDateString();
