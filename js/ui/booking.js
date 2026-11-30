@@ -18,9 +18,9 @@ export function booking(shop, artFor) {
   const isMine = t => [...state.cart, ...state.bookings].some(x => x.slotKey === keyOf(t));
   const view = () => track('service_slot_viewed', { service_id: svc.id, service_name: svc.name, date: iso(day) });
   const book = () => {
-    const label = `${day.toLocaleDateString('en-GB', { weekday: 'short', day: 'numeric', month: 'short' })}, ${time}`;
+    const look = artFor(svc), label = `${day.toLocaleDateString('en-GB', { weekday: 'short', day: 'numeric', month: 'short' })}, ${time}`;
     track('book_service', { service_id: svc.id, service_name: svc.name, date: iso(day), time, currency: 'EUR', value: svc.price });
-    addLine({ id: svc.id, type: 'service', shop, name: svc.name, price: svc.price, option: label, slotKey: keyOf(time), ...artFor(svc) });
+    addLine({ id: svc.id, type: 'service', shop, name: svc.name, price: svc.price, option: [look.note, label].filter(Boolean).join(', '), slotKey: keyOf(time), ...look });
     toast(`${svc.name} held for ${label}. Pay at checkout.`, '📅');
     time = null; draw();
   };

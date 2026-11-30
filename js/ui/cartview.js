@@ -7,6 +7,15 @@ import { COUPONS } from '../data.js';
 import { totals, gaCart, removeLine, addOne, shopName, couponAllowed, needsShipping, threshold } from '../cart.js';
 import { openShare } from './share.js';
 
+// Asked once per session, only when the bag is closed with something in it
+let surveyed = false;
+function exitSurvey() {
+  if (surveyed || !state.cart.length) return;
+  surveyed = true;
+  openLayerEl(h('div.stack', h('h2', 'What stopped you?'), h('p.muted', 'One tap helps us. Your bag stays as it is.'),
+    h('div.row', [['price', 'Price'], ['delivery_cost', 'Delivery cost'], ['browsing', 'Just browsing'], ['come_back', 'Will come back']].map(([id, label]) =>
+      h('button.chip', { ev: 'exit_survey_submit', onclick: () => { track('exit_survey_submit', { reason: id, value: gaCart().value, currency: 'EUR' }); closeLayer(); toast('Thank you', '🙏'); } }, label)))), { label: 'What stopped you?' });
+}
 export const lineArt = l => l.pieces
   ? h('div.thumb.multi', l.pieces.slice(0, 4).map(x => h('span', { html: art(x.art, x.colors) })))
   : h('div.thumb', { html: art(l.art, l.colors) });
@@ -61,5 +70,5 @@ export function openCart() {
   };
   draw();
   const off = subscribe(draw);
-  openLayerEl(body, { kind: 'drawer', label: 'Your bag', onClose: off });
+  openLayerEl(body, { kind: 'drawer', label: 'Your bag', onClose: reason => { off(); if (reason === 'user') exitSurvey(); } });
 }

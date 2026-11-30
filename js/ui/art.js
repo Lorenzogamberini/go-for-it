@@ -1,4 +1,5 @@
 // Product illustrations, generated as SVG. Each kind receives [main, second, accent].
+import { MORE } from './art2.js';
 const line = 'stroke="rgba(20,20,40,.28)" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round"';
 const S = {
   sneaker: (a, b, c) => `<path d="M30 104q-4-34 8-44q14 6 26-4l14-10q10 12 26 24q24 14 48 18q22 4 22 24z" fill="${a}" ${line}/><path d="M122 80q24 10 36 8q16 4 16 24h-44q2-18-8-32z" fill="${a}" style="filter:brightness(.94)" ${line}/><path d="M34 70q4 22 30 24q34 0 62-14l-18-10q-20 10-40 8q-18 0-28-14z" fill="${c}" opacity=".92"/><path d="M26 102h148q6 0 6 8q0 10-12 10H36q-12 0-12-10q0-8 2-8z" fill="${b}" ${line}/><path d="M82 58l12-8M91 66l12-9M100 73l12-9M109 79l11-8" stroke="${b}" stroke-width="4" stroke-linecap="round"/><path d="M28 112h148" stroke="${c}" stroke-width="2" opacity=".6"/>`,
@@ -26,6 +27,7 @@ const S = {
   shake: (a, b) => `<path d="M112 56l16-46" stroke="${b}" stroke-width="6" stroke-linecap="round"/><path d="M64 56q-4-18 16-18q4-16 22-12q20-6 22 12q18 2 12 18z" fill="#fff" ${line}/><path d="M62 56h76l-12 84H74z" fill="${a}" ${line}/><path d="M66 78h68l-2 14H68z" fill="${b}" opacity=".85"/><circle cx="96" cy="24" r="8" fill="#d62f3c"/>`,
   burger: (a) => `<path d="M44 66q2-42 56-42t56 42z" fill="#d9902f" ${line}/><path d="M38 78q10 12 22 0t22 0 22 0 22 0 22 0 14-2v-12H38z" fill="#6fae3f" ${line}/><rect x="42" y="82" width="116" height="22" rx="10" fill="#6a3a22" ${line}/><path d="M42 82h116l-20 8-12 12-14-14H56z" fill="#f2b632"/><path d="M46 106h108q2 24-18 24H64q-20 0-18-24z" fill="#d9902f" ${line}/><g fill="#fbe7bd"><ellipse cx="82" cy="42" rx="4" ry="2.4"/><ellipse cx="104" cy="36" rx="4" ry="2.4"/><ellipse cx="124" cy="46" rx="4" ry="2.4"/></g>`,
 };
+Object.assign(S, MORE);
 export function art(kind, colors = [], label = '') {
   const [a = '#ccc', b = '#999', c = b] = colors;
   return `<svg viewBox="0 0 200 160" ${label ? `role="img" aria-label="${label}"` : 'aria-hidden="true"'}>${(S[kind] || S.bag)(a, b, c)}</svg>`;

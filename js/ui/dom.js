@@ -33,7 +33,7 @@ export function toast(msg, icon = '') {
 
 // ---------- modal / drawer (non-native so the PM log stays visible above the page) ----------
 let openLayer = null;
-export function closeLayer() {
+export function closeLayer(reason = 'code') {
   if (!openLayer) return;
   const { el, back, opener, onClose } = openLayer;
   openLayer = null;
@@ -41,14 +41,14 @@ export function closeLayer() {
   $('#app').inert = false;
   document.body.classList.remove('locked');
   opener?.focus?.({ preventScroll: true });
-  onClose?.();
+  onClose?.(reason);
 }
 export function openLayerEl(content, { kind = 'modal', label = '', onClose } = {}) {
   closeLayer();
   const opener = document.activeElement;
-  const back = h('div.backdrop', { onclick: closeLayer });
+  const back = h('div.backdrop', { onclick: () => closeLayer('user') });
   const el = h(`div.${kind}`, { role: 'dialog', 'aria-modal': 'true', 'aria-label': label, tabindex: '-1' },
-    h('button.x', { 'aria-label': 'Close', onclick: closeLayer }, '✕'), content);
+    h('button.x', { 'aria-label': 'Close', onclick: () => closeLayer('user') }, '✕'), content);
   document.body.append(back, el);
   $('#app').inert = true;
   document.body.classList.add('locked');
@@ -56,7 +56,20 @@ export function openLayerEl(content, { kind = 'modal', label = '', onClose } = {
   el.focus({ preventScroll: true });
   return el;
 }
-document.addEventListener('keydown', ev => { if (ev.key === 'Escape') closeLayer(); });
+document.addEventListener('keydown', ev => { if (ev.key === 'Escape') closeLayer('user'); });
 export async function copyText(t) {
   try { await navigator.clipboard.writeText(t); return true; } catch { return false; }
 }
+
+// Keyboard users keep their place when a component redraws itself after a press
+document.addEventListener('click', ev => {
+  const b = ev.detail === 0 && ev.isTrusted && ev.target.closest?.('button');
+  if (!b) return;
+  const key = x => x.getAttribute('aria-label') || x.textContent.trim(), name = key(b);
+  const all = () => [...document.querySelectorAll('#view button, .modal button, .drawer button')], index = all().indexOf(b), hash = location.hash;
+  setTimeout(() => {
+    if (index < 0 || document.activeElement !== document.body || location.hash !== hash) return;
+    const now = all().filter(x => !x.disabled);
+    (now.find(x => key(x) === name) || all().slice(index).find(x => !x.disabled))?.focus({ preventScroll: true });
+  }, 0);
+}, true);
