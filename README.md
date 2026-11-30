@@ -7,12 +7,16 @@ python3 scripts/serve.py 8080
 ```
 Then open http://localhost:8080. Any static server works (ES modules need http, not `file://`).
 
-## What is inside (phase 1)
-- Entrance with arrival selector (traffic source, real UTM parameters), atrium with a glass roof that follows Warsaw time, map, elevator
-- Level 0: Sole Club, Forge Gym 24/7. Level 1: Thread with a rule-based AI Stylist, Glam Studio. Top floor: Mega Stack burger builder
-- Bookings with live slots, bag, coupons, free delivery bar (A/B: 60 or 40 EUR), simulated checkout, points and levels (Gold at 375 EUR per quarter)
-- Referral link with shared bag, pending points, "simulate friend joining"
+## What is inside (phases 1 and 2)
+- Entrance with arrival selector (traffic source, real UTM parameters), "Vibe check" onboarding, atrium with a glass roof that follows Warsaw time, map, elevator
+- 5 floors, 28 open spaces, 10 "coming soon" windows with waitlist, 110 products, 10 bookable services
+- Experiences: AI Stylist, athlete quiz, 10,000 steps, limited drop, cut menu, second-hand listings, routine builder, scent by mood, engraving, room and balcony planner, product comparison, listening booth and playlist, first pages and book club, reaction game, burger, pizza, bubble tea, ice cream, wrap and coffee builders, cinema seats, events, lucky wheel, order tracking
+- Vibe Engine: music synthesised live per shop, crossfade, mute
+- Wishlist, price drop alerts, cross-selling, search, Info Point, Mall Passport, exit survey
+- Bag, coupons, free delivery bar (A/B: 60 or 40 EUR), simulated checkout, points and levels (Gold at 375 EUR per quarter), referral link with shared bag
 - PM Mode: AARRR badges, GA4-style event log, live KPIs, JSON export, new session, new visitor, reset
+
+Not built yet: 3D, physics, image sharing, photobooth, claw machine, live shopping, demo friends, group cart (phase 3); weather, night deals, seasons, make-up try-on, traffic simulator, GA4/Clarity, tracking plan CSV (phase 4).
 
 ## Useful links for demos
 - `?utm_source=tiktok&utm_medium=paid_social&utm_campaign=bf_2026` presets the source

@@ -8,6 +8,7 @@ Digital twin mall prototype (University of Warsaw, Performance Marketing). Site 
 - Webcam only after explicit consent, processed in the browser, with a drawn fallback.
 - All content and thresholds live in `js/data.js`. All user state in `js/state.js` (localStorage, try/catch).
 - Every interaction goes through `track()` in `js/tracking.js`; register new events in `EVENTS`. Mark the clickable element with `ev: 'event_name'` in `h()` to get the PM badge.
-- A new shop: entry in `SHOPS` (`status: 'open'`, `view`), a file in `js/shops/`, a line in `LOAD` in `js/views/shop.js`.
-- Work by phases (1 demo path, 2 full mall, 3 advanced experiences, 4 real context and measurement, 5 polish). Verify, then commit. Phase 1 is done.
+- A new shop: entry in `SHOPS` (`view` = file name in `js/shops/`, `music` = key of `MUSIC`). A shop may set `el.stop` to clear timers when the visitor leaves.
+- Music is synthesised in `js/audio.js` from the patterns in `MUSIC`. Search and Info Point rules are in `js/search.js`.
+- Work by phases (1 demo path, 2 full mall, 3 advanced experiences, 4 real context and measurement, 5 polish). Verify, then commit. Phases 1 and 2 are done.
 - Run locally: `python3 scripts/serve.py 8080`.
