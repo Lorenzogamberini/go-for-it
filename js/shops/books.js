@@ -1,0 +1,10 @@
+import { h, openLayerEl, closeLayer, toast, money } from '../ui/dom.js';
+import { art } from '../ui/art.js';
+import { grid } from '../ui/products.js';
+import { rsvp } from '../ui/rsvp.js';
+import { FIRST_PAGES, BOOK_CLUB } from '../data.js';
+import { product, addProduct } from '../cart.js';
+import { track } from '../tracking.js';
+const read = id => { const p = product(id); track('experience_interact', { feature: 'first_page', action: 'open', item_id: id });
+  openLayerEl(h('div.page', h('h2', p.name), h('p', FIRST_PAGES[id]), h('button.btn', { ev: 'add_to_cart', onclick: () => { addProduct(p, undefined, { source_feature: 'first_page' }); closeLayer(); toast(`${p.name} is in your bag`, '📚'); } }, `Keep reading, ${money(p.price)}`)), { label: p.name }); };
+export default () => h('div', h('section', h('h2', 'Read the first page'), h('div.shelf', Object.keys(FIRST_PAGES).map(id => { const p = product(id); return h('button.shelfBook', { ev: 'experience_interact', onclick: () => read(id) }, h('span', { html: art('book', p.colors) }), h('b', p.name)); }))), h('section', h('h2', 'Monthly book club'), rsvp(BOOK_CLUB)), grid('page-bean', 'Books and coffee'));

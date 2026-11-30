@@ -2,11 +2,11 @@
 import { h, money, toast } from '../ui/dom.js';
 import { layerArt } from '../ui/art.js';
 import { grid } from '../ui/products.js';
-import { BURGER, RULES, COUPONS } from '../data.js';
+import { BURGER, RULES } from '../data.js';
 import { state, save, oncePerDay } from '../state.js';
 import { track } from '../tracking.js';
 import { addLine } from '../cart.js';
-import { earn } from '../loyalty.js';
+import { earn, winCoupon } from '../loyalty.js';
 import { openShare } from '../ui/share.js';
 
 const ING = Object.fromEntries(BURGER.ingredients.map(i => [i.id, i]));
@@ -31,9 +31,7 @@ export default function burger() {
     if (oncePerDay('burger')) earn(RULES.points.burger, 'burger_built');
     if (layers.length >= RULES.burgerCouponLayers) {
       if (!state.coupons.includes('STACK10') && oncePerDay('stack10')) {
-        state.coupons.push('STACK10'); save();
-        track('coupon_won', { coupon: 'STACK10', origin: 'burger_builder' });
-        toast(`Coupon unlocked: STACK10, ${COUPONS.STACK10.label}`, '🏷️');
+        winCoupon('STACK10', 'burger_builder');
       }
     }
     draw();
@@ -49,7 +47,7 @@ export default function burger() {
     tower.style.setProperty('--fit', Math.min(1, room / (y + 30)));
     tower.style.setProperty('--sway', done ? '0deg' : Math.min(4, layers.length * 0.16) + 'deg');
     readout.replaceChildren(h('span.big', `${cm()} cm`), h('span', `${layers.length} ${layers.length === 1 ? 'layer' : 'layers'}`), h('span', money(price())),
-      h('span.muted', layers.length < RULES.burgerCouponLayers ? `${RULES.burgerCouponLayers - layers.length} more layers for 10% off` : '10% coupon reached'));
+      h('span.muted', layers.length < RULES.burgerCouponLayers ? `${RULES.burgerCouponLayers - layers.length} more ${RULES.burgerCouponLayers - layers.length === 1 ? 'layer' : 'layers'} for 10% off` : '10% coupon reached'));
     actions.replaceChildren(...(done ? [
       h('button.btn', { ev: 'add_to_cart', onclick: () => {
         addLine({ id: 'burger_custom', custom: true, type: 'food', shop: 'mega-stack', name: `My ${cm()} cm burger`, price: price(), art: 'burger', colors: [], option: layers.length + ' layers' });
