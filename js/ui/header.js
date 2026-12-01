@@ -8,8 +8,10 @@ import { openSearch, openInfo } from './finder.js';
 import { toggleMute, onMusic, nowPlaying } from '../audio.js';
 import { openCart } from './cartview.js';
 import { openShare } from './share.js';
+import { openGiftCards } from './giftcards.js';
 import { building } from '../views/building.js';
-import { RULES, SHOPS, COUPONS, FRIENDS } from '../data.js';
+import { RULES, SHOPS, FRIENDS } from '../data.js';
+import { couponInfo, couponAllowed } from '../cart.js';
 import { togglePM } from './pm.js';
 
 export function openMap() { openLayerEl(h('div.stack', h('h2', 'Mall map'), building({ map: true, onGo: closeLayer })), { kind: 'modal.wide', label: 'Mall map' }); }
@@ -20,8 +22,9 @@ export function openClub() {
     h('div', h('div.bar.ticks', h('i', { style: { width: p.pct + '%' } }), RULES.levels.slice(1).map(l => h('span.tick', { style: { left: l.min / p.goal * 100 + '%' } }, l.id))), h('p.muted.small', { style: { 'margin-top': '26px' } }, `${money(p.spend)} spent this quarter. ${p.next ? `${money(p.left)} to ${p.next.id}.` : 'You are Gold.'}`)),
     passportBox(),
     h('div', h('h3', 'Friends in the mall (demo)'), h('ul.friends', FRIENDS.map(f => { const s = friendShop(f.id); return h('li', h('i.face', { style: { background: f.color } }, f.name[0]), h('span.grow', h('b', f.name), h('small', `at ${s.name}`)), h('a.chip.mini', { href: `#/${s.floor}/${s.id}`, onclick: () => setTimeout(closeLayer, 0) }, 'Join')); }))),
-    state.coupons.length > 0 && h('div', h('h3', 'Coupons'), h('ul.plain', state.coupons.map(c => h('li', h('b', c), ` ${COUPONS[c]?.label || ''}`)))),
+    state.coupons.length > 0 && h('div', h('h3', 'Coupons'), h('ul.plain', state.coupons.filter(couponAllowed).map(c => h('li', h('b', c), ` ${couponInfo(c)?.label || ''}`)))),
     state.pendingPoints > 0 && h('p', `${state.pendingPoints} points pending until a friend joins.`),
+    h('button.btn.ghost', { onclick: openGiftCards }, state.giftBalance > 0 ? `Gift cards, balance ${money(state.giftBalance)}` : 'Gift cards'),
     h('button.btn', { ev: 'share', onclick: () => openShare('invite', { title: `Give €${RULES.referralCredit}, get €${RULES.referralCredit}` }) }, 'Invite a friend'),
     state.bookings.length > 0 && h('div', h('h3', 'Bookings'), h('ul.plain', state.bookings.map(b => h('li', h('b', b.name), ` ${b.option}, ${shopName(b.shop)}`)))),
     state.orders.length > 0 && h('div', h('h3', 'Orders'), h('ul.plain', state.orders.slice(0, 5).map(o => h('li', h('b', o.id), ` ${money(o.total)}`))))), { kind: 'drawer', label: 'Your club' });

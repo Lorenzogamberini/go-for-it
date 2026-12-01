@@ -11,7 +11,7 @@ export function sizePicker(p) {
   if (!p.sizes) return null;
   const key = p.sizes.join();
   const def = sizes[key] || p.sizes[Math.floor((p.sizes.length - 1) / 2)];
-  return h('select.size', { 'aria-label': `Size for ${p.name}`, onchange: e => { sizes[key] = e.target.value; } },
+  return h('select.size', { 'aria-label': `${p.sizeLabel || 'Size'} for ${p.name}`, onchange: e => { sizes[key] = e.target.value; } },
     p.sizes.map(s => h('option', { value: s, selected: s === def }, s)));
 }
 export function select(p, list, extra = {}) { track('select_item', { item_list_id: list, ...extra, items: gaItems([{ ...p, qty: 1 }]) }); openProduct(p); }
@@ -27,7 +27,7 @@ export function openProduct(p) {
   const size = sizePicker(p);
   openLayerEl(h('div', h('div.product', h('div.pic.large', { style: { '--tint': p.colors[0] } }, h('span', { html: art(p.art, p.colors, p.name) })),
     h('div.stack', h('p.muted', shopName(p.shop)), h('h2', p.name), h('p', p.desc), h('p.price.xl', p.was && h('s.muted', money(p.was) + ' '), money(p.price), p.offer && h('span.tag', p.offer)),
-      size && h('label', 'Size ', size),
+      size && h('label', (p.sizeLabel || 'Size') + ' ', size),
       h('div.row.nowrap', h('button.btn.big', { ev: 'add_to_cart', onclick: () => { addProduct(p, size?.value); closeLayer(); toast(`${p.name} is in your bag`, '🛍️'); } }, 'Add to bag'), heart(p)))),
     crossSell(p, openProduct)), { label: p.name });
 }

@@ -1,5 +1,5 @@
 // The undulating glass roof: a triangulated mesh over a sky that follows Warsaw time.
-import { dayPhase, warsawNow, weather } from '../context.js';
+import { dayPhase, warsawNow, weather, festive } from '../context.js';
 export { dayPhase, warsawNow };
 import { reduced } from './dom.js';
 const SKY = { dawn: ['#6d7fc0','#f0a38a','#ffdcae'], day: ['#5ea9e6','#a9d6f5','#eaf5fb'], dusk: ['#3f3f86','#c9648a','#ffb45c'], night: ['#090b22','#1b1c4e','#3a2d74'] };
@@ -8,6 +8,7 @@ export function mountRoof(canvas, { depth = 0.5 } = {}) {
   const ctx = canvas.getContext('2d'), phase = dayPhase(), sky = SKY[phase], night = phase === 'night';
   const stars = Array.from({ length: 70 }, () => [Math.random(), Math.random(), Math.random()]);
   const drops = Array.from({ length: 120 }, () => [Math.random(), Math.random(), Math.random()]);
+  const born = performance.now();
   let W, H, raf, last = 0;
   const size = () => {
     const d = Math.min(devicePixelRatio || 1, 2);
@@ -41,6 +42,7 @@ export function mountRoof(canvas, { depth = 0.5 } = {}) {
         ctx.fill(); ctx.strokeStyle = edge; ctx.stroke();
       });
     }
+      if (festive()) { const w = Math.min(13, 3 + (t - born) / 5000); ctx.lineWidth = w; ctx.lineCap = ctx.lineJoin = 'round'; ctx.strokeStyle = night ? 'rgba(226,234,255,.82)' : 'rgba(255,255,255,.95)'; ctx.beginPath(); for (let c = 0; c <= C; c++) { const [px, py] = pt(c, 0); c ? ctx.lineTo(px, py - w / 2) : ctx.moveTo(px, py - w / 2); } ctx.stroke(); }
       fall(t, kind);
   }
   function fall(t, kind) {
@@ -51,7 +53,7 @@ export function mountRoof(canvas, { depth = 0.5 } = {}) {
       for (const [x, y, r] of drops.slice(0, 46)) { const py = H * (0.12 + 0.4 * ((y + t / (26000 + r * 30000)) % 1)); ctx.fillStyle = 'rgba(255,255,255,.4)'; ctx.beginPath(); ctx.ellipse(x * W, py, 2.2 + r, 3.4 + r * 2, 0, 0, 7); ctx.fill(); }
       if (kind === 'storm' && Math.sin(t / 900) > 0.985) { ctx.fillStyle = 'rgba(255,255,255,.3)'; ctx.fillRect(0, 0, W, H); }
     }
-    if (kind === 'snow') { ctx.fillStyle = 'rgba(255,255,255,.92)'; for (const [x, y, r] of drops) { const py = ((y + t / (7000 + r * 6000)) % 1) * H, px = x * W + 16 * Math.sin(t / 1300 + r * 9); ctx.beginPath(); ctx.arc(px, py, 1.4 + r * 2.2, 0, 7); ctx.fill(); } }
+    if (kind === 'snow' && document.documentElement.dataset.snow !== 'on') { ctx.fillStyle = 'rgba(255,255,255,.92)'; for (const [x, y, r] of drops) { const py = ((y + t / (7000 + r * 6000)) % 1) * H, px = x * W + 16 * Math.sin(t / 1300 + r * 9); ctx.beginPath(); ctx.arc(px, py, 1.4 + r * 2.2, 0, 7); ctx.fill(); } }
     if (kind === 'fog') { const g = ctx.createLinearGradient(0, 0, 0, H); g.addColorStop(0, 'rgba(230,234,242,0)'); g.addColorStop(0.5, 'rgba(230,234,242,.35)'); g.addColorStop(1, 'rgba(230,234,242,.1)'); ctx.fillStyle = g; ctx.fillRect(0, 0, W, H); }
   }
   const loop = t => { raf = requestAnimationFrame(loop); if (t - last < 40) return; const b = canvas.getBoundingClientRect(); if (!b.height || b.bottom < 0 || b.top > innerHeight) return; last = t; if (W) draw(t); };

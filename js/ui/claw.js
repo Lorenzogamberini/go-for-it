@@ -12,7 +12,7 @@ export function claw() {
   const fill = () => { balls = Array.from({ length: 9 }, (_, i) => ({ ...CLAW.prizes[i % CLAW.prizes.length], x: 135 + (i % 5) * 60 + (i > 4 ? 28 : 0), y: i > 4 ? 318 : 358, r: 25 })).filter(b => b.x < W - 24); };
   const free = () => state.daily.claw !== new Date().toDateString();
   function start() {
-    if (on) return; const isFree = oncePerDay('claw');
+    if (on) return; const gift = state.freeClaw > 0 && !free(); if (gift) { state.freeClaw--; save(); } const isFree = gift || oncePerDay('claw');
     if (!isFree) { if (state.points < CLAW.cost) return toast(`You need ${CLAW.cost} points`, '✨'); state.points -= CLAW.cost; save(); }
     on = true; phase = 'move'; cx = 70; cy = 46; open = 1; grabbed = null; left = CLAW.seconds; fill();
     track('game_played', { game: 'claw_machine', score: 0, cost: isFree ? 0 : CLAW.cost });
