@@ -32,17 +32,20 @@ export function stage3d({ label, build, camera = [0, 1.2, 6], target = [0, 0, 0]
     wrap.classList.add('on');
     ro = new ResizeObserver(size); ro.observe(wrap); size();
     if (rotate) bind();
-    loop();
+    loop(performance.now());
     return true;
   })();
 
-  function size() { const w = wrap.clientWidth, hh = wrap.clientHeight; if (!w || !hh) return; renderer.setSize(w, hh, false); cam.aspect = w / hh; cam.zoom = Math.min(1, cam.aspect / minAspect);   // keep wide objects inside narrow screens
+  function size() { const w = wrap.clientWidth, hh = wrap.clientHeight; if (!w || !hh) return; renderer.setSize(w, hh, false); cam.aspect = w / hh; cam.zoom = Math.min(1, cam.aspect / minAspect) * zoom;   // keep wide objects inside narrow screens
     cam.updateProjectionMatrix(); dirty = true; }
+  let zoom = 1;
+  function zoomBy(k) { zoom = Math.max(1, Math.min(2.4, zoom * k)); size(); }
+  api.zoom = zoomBy;
   function loop(t) {
     if (dead) return; raf = requestAnimationFrame(loop);
     const box = wrap.getBoundingClientRect();              // skip frames while off screen
     if (!box.height || box.bottom < 0 || box.top > innerHeight) return;
-    if (auto && !drag) { root.rotation.y += 0.004; dirty = true; }
+    if (auto && !drag) { root.rotation.y += api.spin ?? 0.004; dirty = true; }
     if (Math.abs(vel) > 0.0005 && !drag) { root.rotation.y += vel; vel *= 0.93; dirty = true; }
     if (api.frame?.(t)) dirty = true;
     if (dirty) { dirty = false; renderer.render(scene, cam); }
@@ -56,6 +59,7 @@ export function stage3d({ label, build, camera = [0, 1.2, 6], target = [0, 0, 0]
     });
     const up = () => { if (drag) onRotate?.(); drag = null; };
     canvas.addEventListener('pointerup', up); canvas.addEventListener('pointercancel', up);
+    canvas.addEventListener('wheel', e => { if (!e.ctrlKey && Math.abs(e.deltaY) < 1) return; if (document.activeElement !== canvas && !e.ctrlKey) return; e.preventDefault(); zoomBy(e.deltaY > 0 ? 0.95 : 1.05); }, { passive: false });
     canvas.addEventListener('keydown', e => { const k = { ArrowLeft: -0.2, ArrowRight: 0.2 }[e.key]; if (k) { e.preventDefault(); auto = false; root.rotation.y += k; dirty = true; } });
   }
   function stop() {
