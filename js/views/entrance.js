@@ -1,6 +1,7 @@
 // Entrance screen: arrival selector (traffic source) + "Enter the mall"
 import { h } from '../ui/dom.js';
 import { mountRoof, warsawNow, dayPhase } from '../ui/roof.js';
+import { weather } from '../context.js';
 import { ARRIVALS } from '../data.js';
 import { state, save } from '../state.js';
 import { track, startSession } from '../tracking.js';
@@ -16,6 +17,8 @@ export function entrance(onEnter) {
   const canvas = h('canvas', { 'aria-hidden': 'true' });
   const greet = { dawn: 'Good morning', day: 'Good afternoon', dusk: 'Good evening', night: 'Good evening' }[dayPhase()];
   const enter = h('button.btn.big.enter', { ev: 'mall_enter', onclick: go }, 'Enter the mall');
+  const clock = h('p.clock'), tell = () => { const w = weather(); clock.textContent = `${greet}. It is ${warsawNow().label} in Warsaw${w.temp != null ? `, ${w.temp}° and ${w.label}` : ''}.`; };
+  tell(); document.addEventListener('weather', tell);
   const hint = h('p.hint', { role: 'status' });
   const opts = h('div.arrivals', { role: 'radiogroup', 'aria-label': 'How did you arrive?' }, ARRIVALS.map(a =>
     h('button.arrival', { role: 'radio', 'data-id': a.id, ev: 'session_start', onclick: () => { pick = a.id; sync(); } }, h('span.ico', { 'aria-hidden': 'true' }, a.icon), h('b', a.label), h('small', a.note))));
@@ -36,12 +39,12 @@ export function entrance(onEnter) {
     if (ref && !own) track('referral_click', { ref_code: ref });
     track('mall_enter', { arrival: pick });
     if (state.visits > 1) { track('loyalty_checkin', { points: RULES.points.checkin, visit_number: state.visits }); earn(RULES.points.checkin, 'checkin', true); }
-    stop(); root.classList.add('leaving');
+    stop(); document.removeEventListener('weather', tell); root.classList.add('leaving');
     setTimeout(() => root.remove(), 650);
     onEnter(state.visits > 1);
   }
   const root = h('div.entrance', canvas, h('main.gate',
-    h('p.clock', `${greet}. It is ${warsawNow().label} in Warsaw.`),
+    clock,
     h('h1', 'Go For It'), h('p.lead', 'The mall under the glass roof'),
     h('h2', 'How did you arrive?'), opts, enter, hint,
     h('p.fine', 'Student prototype, University of Warsaw. Inspired by the architecture of Złote Tarasy, not affiliated with it.')));
