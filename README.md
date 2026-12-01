@@ -7,7 +7,7 @@ python3 scripts/serve.py 8080
 ```
 Then open http://localhost:8080. Any static server works (ES modules need http, not `file://`).
 
-## What is inside (phases 1 to 4)
+## What is inside (phases 1 to 5)
 - Entrance with arrival selector (traffic source, real UTM parameters), "Vibe check" onboarding, atrium with a glass roof that follows Warsaw time, map with demo friends, elevator
 - 5 floors, 29 open spaces, 10 "coming soon" windows with waitlist, 110 products, 10 bookable services
 - 3D (Three.js): sneaker customizer, mannequin and fitting room, engraved jewellery, electronics viewer, room planner. 2D fallback everywhere
@@ -23,6 +23,9 @@ Then open http://localhost:8080. Any static server works (ES modules need http, 
 - Real context: live Warsaw weather (Open-Meteo) with rain, snow and clouds on the glass roof, weather window, Night Mode with Night Deals after 22:00, seasonal calendar (winter market, Black Friday, January sales, Valentine heart bun)
 - Make-up mirror: MediaPipe Face Landmarker on the webcam after consent, illustrated face otherwise
 - Measurement: A/B test with z-test, channel table, traffic simulator (100 or 1,000 visitors, kept apart from real data), optional GA4 and Clarity behind a cookie banner, tracking plan CSV
+
+- Accessibility: WCAG 2.2 AA checks, keyboard paths, skip link, focus follows the page, reduced motion respected
+- Performance: about 95 KB (gzip) of code on the first page, shops and heavy libraries load on demand
 
 ## Useful links for demos
 - `?utm_source=tiktok&utm_medium=paid_social&utm_campaign=bf_2026` presets the source
