@@ -13,7 +13,7 @@ const OPT = Object.fromEntries(P.groups.flatMap(g => g.options.map(o => [o.id, {
 export default function pizza() {
   const cv = h('canvas.pizzaCanvas', { width: SIZE, height: SIZE, tabindex: '0', role: 'img', 'aria-label': 'Your pizza. Drag to work on it.' }), x = cv.getContext('2d');
   let step = 'stretch', rad, pieces, cur, bake, raf = 0, t0 = 0, warned = {}, held = false, lastP = null, started, dead = false;
-  const title = h('h3'), help = h('p', { role: 'status' }), opts = h('div.row'), readout = h('div.readout'), actions = h('div.row'), bar = h('i');
+  const title = h('h2.sub'), help = h('p', { role: 'status' }), opts = h('div.row'), readout = h('div.readout'), actions = h('div.row'), bar = h('i');
   const reset = () => { step = 'stretch'; rad = Array.from({ length: N }, (_, i) => 86 + 5 * Math.sin(i * 1.3)); pieces = []; warned = {}; cur = 'tomato'; bake = 0; started = false; cancelAnimationFrame(raf); ui(); paint(); };
   const size = () => rad.reduce((a, b) => a + b, 0) / N / FULL;
   const used = () => [...new Set(pieces.map(p => p.id))].map(id => OPT[id]);

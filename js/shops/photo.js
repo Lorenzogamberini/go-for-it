@@ -42,8 +42,8 @@ export default () => {
     view.dataset.theme = theme;
     view.replaceChildren(mode === 'camera' ? video : h('div.avatar', { html: avatar(a) }), count);
     panel.replaceChildren(
-      mode === 'camera' ? h('div.stack', h('p', 'The camera is on. Nothing is recorded or sent.'), h('div', h('button.btn.ghost', { onclick: () => { off(); mode = 'avatar'; draw(); } }, 'Turn the camera off'))) : h('div.stack', h('div.fit', h('b', 'Want to use your camera?'), h('p.small', 'It starts only if you press the button. The picture stays on this device: nothing is saved or uploaded.'), h('div', h('button.btn', { ev: 'experience_interact', onclick: camera }, 'I agree, turn the camera on'))), h('h3', 'Or use an avatar'), sw('skin', SKIN), ch('hair', HAIR), sw('hcol', HCOL), sw('wear', WEAR), ch('extra', EXTRA)),
-      h('h3', 'Frame'), h('div.row', THEMES.map(([v, l]) => h('button.chip', { 'aria-pressed': String(theme === v), onclick: () => { theme = v; draw(); } }, l))),
+      mode === 'camera' ? h('div.stack', h('p', 'The camera is on. Nothing is recorded or sent.'), h('div', h('button.btn.ghost', { onclick: () => { off(); mode = 'avatar'; draw(); } }, 'Turn the camera off'))) : h('div.stack', h('div.fit', h('b', 'Want to use your camera?'), h('p.small', 'It starts only if you press the button. The picture stays on this device: nothing is saved or uploaded.'), h('div', h('button.btn', { ev: 'experience_interact', onclick: camera }, 'I agree, turn the camera on'))), h('h2.sub', 'Or use an avatar'), sw('skin', SKIN), ch('hair', HAIR), sw('hcol', HCOL), sw('wear', WEAR), ch('extra', EXTRA)),
+      h('h2.sub', 'Frame'), h('div.row', THEMES.map(([v, l]) => h('button.chip', { 'aria-pressed': String(theme === v), onclick: () => { theme = v; draw(); } }, l))),
       h('button.btn.big', { ev: 'experience_interact', onclick: shoot }, 'Take the photo'));
   }
   draw();

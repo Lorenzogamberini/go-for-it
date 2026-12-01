@@ -17,7 +17,7 @@ const ING = Object.fromEntries(BURGER.ingredients.map(i => [i.id, i]));
 const inner = (id, px) => layerArt(id, px).replace(/^<svg[^>]*>|<\/svg>$/g, '');
 export default function burger() {
   let layers = [], done = false, busy = false, fallen = false, phys = null, dead = false;
-  const tower = h('div.tower'), stage = h('div.stage', { 'aria-label': 'Burger tower' }), readout = h('div.readout'), actions = h('div.row'), board = h('ol.board');
+  const tower = h('div.tower'), stage = h('div.stage', { role: 'group', 'aria-label': 'Burger tower' }), readout = h('div.readout'), actions = h('div.row'), board = h('ol.board');
   const cm = () => +(3.5 + layers.reduce((s, l) => s + ING[l.id].cm, 0) + (done ? 3 : 0)).toFixed(1);
   const price = () => +(BURGER.base + layers.reduce((s, l) => s + ING[l.id].price, 0)).toFixed(2);
   const base = () => phys?.add(layerArt('bunBottom', 34), { w: 190, dw: 220, h: 34, drop: 0, chamfer: 8 });
