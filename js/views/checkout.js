@@ -6,11 +6,12 @@ import { gaCart, totals, needsShipping, placeOrder, threshold } from '../cart.js
 import { lineArt, totalRows, couponBox, freeBar } from '../ui/cartview.js';
 import { rewardOrder, progress } from '../loyalty.js';
 import { openShare } from '../ui/share.js';
+import { wrapBox } from '../ui/giftcards.js';
 
 export function checkout() {
   const root = h('div.wrap.checkout');
   let ship = null, pay = null, split = false, seen = null, placing = false;
-  const signature = () => JSON.stringify([state.cart.map(l => [l.key, l.qty]), state.coupon, state.useCredit, state.credit, state.group]);
+  const signature = () => JSON.stringify([state.cart.map(l => [l.key, l.qty]), state.coupon, totals(ship).coupon, state.useCredit, state.credit, state.giftBalance, state.wrap, state.group]);
   // Runs on arrival and whenever the bag changes from the drawer
   function refresh() {
     if (placing || signature() === seen) return;
@@ -39,7 +40,7 @@ export function checkout() {
           if (pay !== p.id) { pay = p.id; track('add_payment_info', { ...gaCart(), payment_type: p.id }); } draw(); })))),
         state.group.length > 0 && h('section.panel', h('h2', 'Group bag'), h('p', `You and ${state.group.map(id => FRIENDS.find(f => f.id === id)?.name).join(', ')} (demo friends).`), h('div.options', { role: 'radiogroup', 'aria-label': 'Split payment' }, opt({ id: 'no', icon: '🙋', label: 'I pay everything' }, split ? 'yes' : 'no', 'split_payment_select', money(t.total), () => { split = false; draw(); }), opt({ id: 'yes', icon: '🤝', label: `Split in ${state.group.length + 1}` }, split ? 'yes' : 'no', 'split_payment_select', `${money(t.total / (state.group.length + 1))} each`, () => { if (!split) { split = true; track('split_payment_select', { members: state.group.length + 1, share: +(t.total / (state.group.length + 1)).toFixed(2), value: t.total }); } draw(); })))),
       h('aside.panel.summary', h('h2', 'Summary'), freeBar(), h('ul.lines', state.cart.map(l => h('li', lineArt(l), h('div.grow', h('b', l.name), h('p.muted.small', [l.qty > 1 && `x${l.qty}`, l.option].filter(Boolean).join(', '))), h('span', money(l.price * l.qty))))),
-        couponBox(draw), totalRows(t, true), h('p.muted.small', split ? `Your share is ${money(t.total / n)}. You will earn ${Math.floor(t.goods / n * RULES.pointsPerEuro)} points.` : `You will earn ${Math.floor(t.goods * RULES.pointsPerEuro)} points.`),
+        wrapBox(draw) || '', couponBox(draw), totalRows(t, true), h('p.muted.small', split ? `Your share is ${money(t.total / n)}. You will earn ${Math.floor(t.goods / n * RULES.pointsPerEuro)} points.` : `You will earn ${Math.floor(t.goods * RULES.pointsPerEuro)} points.`),
         h('button.btn.big', { ev: 'purchase', disabled: !ready, onclick: () => {
           placing = true;
           const order = placeOrder(ship, pay, n), reward = rewardOrder(order);
