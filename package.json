@@ -1,0 +1,6 @@
+{
+  "name": "go-for-it",
+  "private": true,
+  "type": "module",
+  "scripts": { "tracking-plan": "node scripts/generate-tracking-plan.mjs" }
+}

@@ -1,0 +1,62 @@
+event_name,aarrr_stage,ui_element,parameters,optimization_purpose
+first_visit,Acquisition,Arrival selector,arrival,Compare new users by channel
+session_start,Acquisition,Arrival selector,"arrival, visit_number",Sessions by channel
+mall_enter,Acquisition,Enter the mall button,arrival,Landing to entry conversion
+view_promotion,Acquisition,"Atrium highlights, season, weather, Night Deals","promotion_name, creative_slot",Promotion reach
+referral_click,Acquisition,Referral link landing,ref_code,Invite link click volume
+select_promotion,Activation,"Atrium highlight, weather window","promotion_name, creative_slot",Promotion click-through
+view_item_list,Activation,Shop interior,"item_list_id, item_count",Shop traffic
+view_item,Activation,Product window,"currency, value, items",Product interest
+floor_change,Activation,"Elevator, map, building","from_floor, to_floor",Depth of exploration
+onboarding_complete,Activation,Vibe check quiz,"interest, company, budget",Personalisation uptake
+experience_interact,Activation,Interactive experiences,"feature, action",Feature engagement
+item_built,Activation,Food builders,"item_type, layers, height",Builder completion
+outfit_created,Activation,"AI Stylist, mannequin","method, value, items",Outfit to bundle conversion
+customize_product,Activation,Customizers,"item_id, option",Customisation uplift
+virtual_tryon,Activation,Make-up mirror,"mode, lips, blush, liner",Try-on to cart conversion
+try_on,Activation,Fitting room,"item_id, size",Try-on to cart conversion
+quiz_complete,Activation,Athlete quiz,result,Quiz completion
+room_designed,Activation,Room planner,"items, value",Planner to cart conversion
+service_slot_viewed,Activation,Booking calendar,"service_id, date",Booking funnel entry
+search,Activation,Search bar,search_term,Unmet demand
+view_search_results,Activation,Search results,"search_term, results",Search quality
+concierge_query,Activation,Info Point,"query, intent",Unmet demand
+concierge_navigate,Activation,Info Point,shop,Concierge usefulness
+playlist_add,Activation,Listening booth,"track, genre",Music engagement
+music_toggle,Activation,Mute button,state,Audio acceptance
+live_view,Activation,Main Stage,event_id,Live shopping reach
+listing_created,Activation,Second Life form,"category, price",Supply growth
+loyalty_checkin,Retention,Return visit,points,Return rate
+earn_points,Retention,Loyalty,"points, reason",Cost of loyalty
+level_up,Retention,Loyalty,level,Progress to EUR 375 per quarter
+stamp_collected,Retention,Mall Passport,"shop, stamps",Cross-floor discovery
+passport_complete,Retention,Mall Passport,season,Passport completion
+event_rsvp,Retention,Events,event_id,Event driven return visits
+challenge_join,Retention,Steps challenge,challenge,Habit creation
+challenge_complete,Retention,Steps challenge,challenge,Habit completion
+raffle_join,Retention,Limited drop,item_id,Drop demand
+waitlist_join,Retention,Coming soon windows,shop_name,Demand before opening
+add_to_wishlist,Retention,Heart button,"items, value",Remarketing audience
+price_alert_set,Retention,Wishlist,item_id,Price sensitivity
+price_alert_triggered,Retention,Wishlist,"item_id, new_price",Re-engagement
+spin_wheel,Retention,Lucky Wheel,prize,Daily return
+coupon_won,Retention,Games and builders,"coupon, origin",Coupon cost and redemption
+game_played,Retention,Pixel Arcade,"game, score",Time on site
+share,Referral,Share buttons,"method, content_type",Invites (i) for K
+playlist_shared,Referral,Listening booth,tracks,Invites (i) for K
+group_cart_create,Referral,Cart,members,Social purchase
+split_payment_select,Referral,Checkout,members,Social purchase
+vote,Referral,Outfit Battle,choice,Social engagement
+referral_signup,Referral,Invite claim,"ref_code, reward",Conversions (c) for K
+referral_purchase,Referral,First invited order,"ref_code, value",Referred revenue
+select_item,Revenue,"Product card, recommendations","item_list_id, recommendation_source",List to item click-through
+compare_items,Revenue,Comparison,items,Consideration
+add_to_cart,Revenue,Add buttons,"currency, value, items",Cart rate
+remove_from_cart,Revenue,Cart,"currency, value, items",Cart friction
+view_cart,Revenue,Cart button,"currency, value, items",Cart rate
+book_service,Revenue,Booking calendar,"service_id, date, time, value",Service revenue
+begin_checkout,Revenue,Checkout button,"currency, value, items",Checkout completion rate
+add_shipping_info,Revenue,Checkout,"shipping_tier, value",Delivery friction
+add_payment_info,Revenue,Checkout,"payment_type, value",Payment mix
+purchase,Revenue,Complete Purchase,"transaction_id, value, currency, items, payment_type",Revenue and AOV
+exit_survey_submit,Revenue,Exit survey,reason,Abandonment reasons
