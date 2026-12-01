@@ -37,6 +37,7 @@ export function art(kind, colors = [], label = '') {
 export function layerArt(id, px) {
   const w = {
     bunTop: `<path d="M12 52Q10 2 110 2t98 50q0 8-10 8H22q-10 0-10-8z" fill="#d98f35"/><path d="M30 30q30-22 80-22" fill="none" stroke="#f3c684" stroke-width="6" stroke-linecap="round" opacity=".7"/><g fill="#fdebc4"><ellipse cx="70" cy="22" rx="5" ry="3" transform="rotate(-20 70 22)"/><ellipse cx="104" cy="14" rx="5" ry="3"/><ellipse cx="140" cy="20" rx="5" ry="3" transform="rotate(18 140 20)"/><ellipse cx="166" cy="34" rx="5" ry="3" transform="rotate(25 166 34)"/><ellipse cx="92" cy="34" rx="5" ry="3"/><ellipse cx="126" cy="36" rx="5" ry="3"/></g>`,
+    bunHeart: `<path d="M110 66Q8 40 14 16Q22-8 72 4q26 6 38 18 12-12 38-18 50-12 58 12 6 24-96 50z" fill="#d98f35"/><path d="M30 22q8-18 40-12" fill="none" stroke="#f3c684" stroke-width="6" stroke-linecap="round" opacity=".7"/><g fill="#fdebc4"><ellipse cx="60" cy="18" rx="5" ry="3"/><ellipse cx="86" cy="30" rx="5" ry="3"/><ellipse cx="136" cy="26" rx="5" ry="3"/><ellipse cx="168" cy="20" rx="5" ry="3"/><ellipse cx="112" cy="46" rx="5" ry="3"/></g>`,
     bunBottom: `<path d="M14 2h192q4 30-24 30H38Q10 32 14 2z" fill="#d18529"/><path d="M14 2h192v5H14z" fill="#f6d9a4"/>`,
     bun: `<rect x="14" y="1" width="192" height="18" rx="8" fill="#e0a24b"/><path d="M18 5h184" stroke="#f6d9a4" stroke-width="4"/>`,
     patty: `<rect x="10" y="1" width="200" height="28" rx="14" fill="#63351f"/><path d="M24 9h60M100 12h50M60 21h90" stroke="#4a2513" stroke-width="4" stroke-linecap="round"/>`,

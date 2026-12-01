@@ -26,7 +26,7 @@ export function openProduct(p) {
   track('view_item', { currency: RULES.currency, value: p.price, items: gaItems([{ ...p, qty: 1 }]) });
   const size = sizePicker(p);
   openLayerEl(h('div', h('div.product', h('div.pic.large', { style: { '--tint': p.colors[0] } }, h('span', { html: art(p.art, p.colors, p.name) })),
-    h('div.stack', h('p.muted', shopName(p.shop)), h('h2', p.name), h('p', p.desc), h('p.price.xl', p.was && h('s.muted', money(p.was) + ' '), money(p.price)),
+    h('div.stack', h('p.muted', shopName(p.shop)), h('h2', p.name), h('p', p.desc), h('p.price.xl', p.was && h('s.muted', money(p.was) + ' '), money(p.price), p.offer && h('span.tag', p.offer)),
       size && h('label', 'Size ', size),
       h('div.row.nowrap', h('button.btn.big', { ev: 'add_to_cart', onclick: () => { addProduct(p, size?.value); closeLayer(); toast(`${p.name} is in your bag`, '🛍️'); } }, 'Add to bag'), heart(p)))),
     crossSell(p, openProduct)), { label: p.name });
