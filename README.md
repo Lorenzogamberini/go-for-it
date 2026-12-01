@@ -9,7 +9,7 @@ Then open http://localhost:8080. Any static server works (ES modules need http, 
 
 ## What is inside (phases 1 to 5)
 - Entrance with arrival selector (traffic source, real UTM parameters), "Vibe check" onboarding, atrium with a glass roof that follows Warsaw time, map with demo friends, elevator
-- 5 floors, 29 open spaces, 10 "coming soon" windows with waitlist, 110 products, 10 bookable services
+- 5 floors, 29 open spaces, 10 "coming soon" windows with waitlist, 119 products, 10 bookable services
 - 3D (Three.js): sneaker customizer, mannequin and fitting room, engraved jewellery, electronics viewer, room planner. 2D fallback everywhere
 - Physics (Matter.js): burger tower that sways and falls, ice cream tower challenge
 - Food: pizza to stretch, top and bake, bubble tea, ice cream, wraps, coffee with your own latte art
