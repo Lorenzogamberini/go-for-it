@@ -33,12 +33,13 @@ export function toast(msg, icon = '') {
 
 // ---------- modal / drawer (non-native so the PM log stays visible above the page) ----------
 let openLayer = null;
+const behind = on => document.querySelectorAll('#app, .cookie, .invite').forEach(x => { x.inert = on; });
 export function closeLayer(reason = 'code') {
   if (!openLayer) return;
   const { el, back, opener, onClose } = openLayer;
   openLayer = null;
   el.remove(); back.remove();
-  $('#app').inert = false;
+  behind(false);
   document.body.classList.remove('locked');
   opener?.focus?.({ preventScroll: true });
   onClose?.(reason);
@@ -50,7 +51,7 @@ export function openLayerEl(content, { kind = 'modal', label = '', onClose } = {
   const el = h(`div.${kind}`, { role: 'dialog', 'aria-modal': 'true', 'aria-label': label, tabindex: '-1' },
     h('button.x', { 'aria-label': 'Close', onclick: () => closeLayer('user') }, '✕'), content);
   document.body.append(back, el);
-  $('#app').inert = true;
+  behind(true);
   document.body.classList.add('locked');
   openLayer = { el, back, opener, onClose };
   el.focus({ preventScroll: true });

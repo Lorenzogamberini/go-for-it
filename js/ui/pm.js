@@ -20,7 +20,7 @@ function size() { if (panel) document.body.style.setProperty('--pm-h', mini ? '4
 addEventListener('resize', size);
 
 function build() {
-  const kp = h('div.kpis'), list = h('ul.log', { tabindex: '0', 'aria-label': 'Event log' });
+  const kp = h('div.kpis', { tabindex: '0', role: 'region', 'aria-label': 'KPIs' }), list = h('ul.log', { tabindex: '0', 'aria-label': 'Event log' });
   const filters = h('div.filters', { role: 'group', 'aria-label': 'Filter by stage' }, ['All', ...STAGES].map(s => h('button.filter', { 'data-stage': s, 'aria-pressed': String(filter === s), onclick: () => { filter = s; filters.querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.stage === s))); fill(); } }, s)));
   const row = p => {
     const { event, aarrr_stage, timestamp, ...rest } = p;
@@ -40,9 +40,9 @@ function build() {
       tile('Activation rate', pct(k.activation)), tile('AOV', k.aov == null ? '–' : '€' + k.aov.toFixed(2)),
       tile('Sessions', k.sessions, `${k.newUsers} new, ${k.returning} returning`), tile('add_to_cart', k.addToCart), tile('begin_checkout', k.beginCheckout), tile('purchase', k.purchases, '€' + k.revenue.toFixed(2)),
       tile('Invites', k.invites, `i = ${k.i.toFixed(2)} per user`), tile('Referral joins', k.conversions, `c = ${pct(k.c)}`), tile('Points issued', k.points), tile('Your variant', state.variant, `free from €${RULES.freeDelivery[state.variant]}`),
-      h('div.wideTile', h('b', 'A/B test, free delivery'), h('table', h('thead', h('tr', ['', 'Sessions', 'Checkouts', 'Orders', 'Completion', 'AOV'].map(x => h('th', x)))), h('tbody', ['A', 'B'].map(v => { const c = ab[v]; return h('tr', h('th', `${v} (€${RULES.freeDelivery[v]})`), [c.sessions, c.begin, c.purchases, pct(c.begin ? c.purchases / c.begin : null), c.purchases ? '€' + (c.revenue / c.purchases).toFixed(2) : '–'].map(x => h('td', String(x)))); }))),
+      h('div.wideTile', { tabindex: '0', role: 'group', 'aria-label': 'A/B test' }, h('b', 'A/B test, free delivery'), h('table', h('thead', h('tr', ['Variant', 'Sessions', 'Checkouts', 'Orders', 'Completion', 'AOV'].map(x => h('th', x)))), h('tbody', ['A', 'B'].map(v => { const c = ab[v]; return h('tr', h('th', `${v} (€${RULES.freeDelivery[v]})`), [c.sessions, c.begin, c.purchases, pct(c.begin ? c.purchases / c.begin : null), c.purchases ? '€' + (c.revenue / c.purchases).toFixed(2) : '–'].map(x => h('td', String(x)))); }))),
         h('small', !ab.enough ? 'Needs at least 20 checkouts per variant.' : `B against A: ${ab.lift == null ? '–' : (ab.lift >= 0 ? '+' : '') + Math.round(ab.lift * 100) + '%'} completion, z = ${ab.z.toFixed(2)}, ${ab.significant ? 'significant at 95%' : 'not significant at 95%'}.`)),
-      h('div.wideTile', h('b', 'Channels'), h('table', h('thead', h('tr', ['Source', 'Sessions', 'Orders', 'Conversion', 'Revenue'].map(x => h('th', x)))), h('tbody', Object.entries(k.channels).filter(([, c]) => c.sessions).sort((p, q) => q[1].sessions - p[1].sessions).map(([id, c]) => h('tr', h('th', ARRIVALS.find(r => r.source === id)?.label || id), [c.sessions, c.purchases, pct(c.purchases / c.sessions), '€' + c.revenue.toFixed(0)].map(x => h('td', String(x)))))))),
+      h('div.wideTile', { tabindex: '0', role: 'group', 'aria-label': 'Channels' }, h('b', 'Channels'), h('table', h('thead', h('tr', ['Source', 'Sessions', 'Orders', 'Conversion', 'Revenue'].map(x => h('th', x)))), h('tbody', Object.entries(k.channels).filter(([, c]) => c.sessions).sort((p, q) => q[1].sessions - p[1].sessions).map(([id, c]) => h('tr', h('th', ARRIVALS.find(r => r.source === id)?.label || id), [c.sessions, c.purchases, pct(c.purchases / c.sessions), '€' + c.revenue.toFixed(0)].map(x => h('td', String(x)))))))),
       h('div.wideTile', h('b', 'Analytics'), h('small', `Consent: ${state.consent || 'not chosen yet'}. GA4 and Clarity: ${configured() ? 'configured' : 'no ID in config.js, simulated only'}.`)));
   };
   const exportJson = () => {

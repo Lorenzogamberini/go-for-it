@@ -12,9 +12,15 @@ export function latte() {
   cv.addEventListener('pointerdown', e => { held = true; last = at(e); cv.setPointerCapture(e.pointerId); line(last, [last[0] + 0.1, last[1]]); if (!strokes++) track('experience_interact', { feature: 'latte_art', action: 'draw' }); upd(); });
   cv.addEventListener('pointermove', e => { if (!held) return; const q = at(e); line(last, q); last = q; });
   const up = () => { held = false; }; cv.addEventListener('pointerup', up); cv.addEventListener('pointercancel', up);
+  // Same result without a pointer: a heart drawn with the chosen spout
+  function heart() {
+    const pt = t => [S / 2 + 7 * 16 * Math.sin(t) ** 3, S / 2 - 8 - 7 * (13 * Math.cos(t) - 5 * Math.cos(2 * t) - 2 * Math.cos(3 * t) - Math.cos(4 * t))];
+    for (let i = 0; i < 80; i++) line(pt(i / 80 * 6.2832), pt((i + 1) / 80 * 6.2832));
+    strokes++; track('experience_interact', { feature: 'latte_art', action: 'heart' }); upd();
+  }
   const share = h('button.btn.ghost', { ev: 'share', onclick: () => openPoster(frameCanvas({ title: 'Poured by me', sub: 'Latte art at Daily Grind', theme: 'day', draw: (g, r) => { g.fillStyle = '#e6d3bd'; g.fillRect(r.x, r.y, r.w, r.h); g.drawImage(cv, r.x + 64, r.y + 24, 780, 780); } }), { contentType: 'latte_art', title: 'Your latte art', name: 'go-for-it-latte.png' }) }, 'Share image');
   const order = h('button.btn', { ev: 'add_to_cart', onclick: () => { addProduct(p, 'with my latte art', { source_feature: 'latte_art' }); toast('Your coffee is in the bag', '☕'); } }, `Order it, ${money(p.price)}`);
   const upd = () => { share.disabled = order.disabled = !strokes; };
   cup();
-  return h('section', h('h2', 'Pour your own latte art'), h('div.maker', h('div.pizzaStage', cv), h('div.stack', h('p', 'Draw on the coffee with the mouse or your finger.'), h('label', 'Spout', h('input', { type: 'range', min: 6, max: 46, value: 20, oninput: e => { width = +e.target.value; } })), h('div.row', order, share, h('button.btn.ghost', { onclick: cup }, 'Fresh cup')))));
+  return h('section', h('h2', 'Pour your own latte art'), h('div.maker', h('div.pizzaStage', cv), h('div.stack', h('p', 'Draw on the coffee with the mouse or your finger, or let the barista pour a heart.'), h('label', 'Spout', h('input', { type: 'range', min: 6, max: 46, value: 20, oninput: e => { width = +e.target.value; } })), h('div.row', order, share, h('button.btn.ghost', { ev: 'experience_interact', onclick: heart }, 'Pour a heart for me'), h('button.btn.ghost', { onclick: cup }, 'Fresh cup')))));
 }
