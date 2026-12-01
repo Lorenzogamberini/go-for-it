@@ -18,7 +18,7 @@ function fresh() {
     checkoutOpen: false, bestBurger: 0, daily: {}, pm: false,
     muted: false, vibe: null, onboarded: false, wishlist: [], drops: {}, passport: { season: '', stamps: [], done: false },
     listings: [], playlist: [], rsvps: [], raffles: [], challenge: null, shipPref: null, gameBest: 0, compare: [], parkedAt: null,
-    group: [], memoryBest: 0, coneBest: 0, outfit: {}, shoe: {},
+    group: [], memoryBest: 0, coneBest: 0, outfit: {}, shoe: {}, consent: null,
   };
 }
 // Keep only stored values with the expected shape, so damaged storage can never break the site

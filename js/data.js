@@ -8,7 +8,7 @@ export const RULES = {
   freeDelivery: { A: 60, B: 40 },        // A/B test: free delivery threshold per variant (EUR)
   targets: { checkoutCompletion: 0.45, kFactor: 0.3 },
   pointsPerEuro: 1,
-  points: { checkin: 20, sharePending: 5, referralReward: 150, burger: 10, stylist: 10, build: 10, quiz: 15, challenge: 50, listing: 15, stamp: 5, game: 10, onboarding: 10, vote: 5, photo: 10 },
+  points: { checkin: 20, sharePending: 5, referralReward: 150, burger: 10, stylist: 10, build: 10, quiz: 15, challenge: 50, listing: 15, stamp: 5, game: 10, onboarding: 10, vote: 5, photo: 10, makeup: 10 },
   referralCredit: 15,                    // "Give EUR 15, get EUR 15"
   levels: [                              // quarterly spend needed
     { id: 'Bronze', min: 0 }, { id: 'Silver', min: 150 }, { id: 'Gold', min: 375 },
@@ -72,7 +72,7 @@ export const SHOPS = [
   // Level 1
   shop('thread','level-1','Thread','Fashion','#7b4bc4','thread','house','Build a full look, or let the AI Stylist do it.',['tee','jacket','trousers']),
   shop('second-life','level-1','Second Life','Vintage','#6b8f3c','secondlife','indie','Good clothes deserve another round.',['jacket','cap','bag']),
-  shop('glow-lab','level-1','Glow Lab','Beauty','#c95c82','glow','chill','Four answers, one routine for day and night.',['cream','lipstick','mirror']),
+  shop('glow-lab','level-1','Glow Lab','Beauty','#c95c82','glow','chill','Try a look in the mirror, then build a routine.',['cream','lipstick','mirror']),
   shop('scent','level-1','Scent Studio','Perfume','#5c7fb8','scent','calm','Choose a mood and smell it.',['perfume','perfume','perfume']),
   shop('lustre','level-1','Lustre','Jewellery','#a8821f','lustre','jazz','Rings, watches and pendants with your words on them.',['ring','watch','pendant']),
   shop('glam-studio','level-1','Glam Studio','Make-up artists','#c9417f','glam','chill','Sit down, look up, walk out ready.',['lipstick','brush','mirror']),
@@ -147,6 +147,16 @@ export const PRODUCTS = [
   // Mega Stack sides
   p('m1','mega-stack','Double-Cooked Fries', 4.5, 'fries', ['#d62f3c','#f2b632'], { food: true, desc: 'Crisp outside, fluffy inside.' }),
   p('m2','mega-stack','Vanilla Shake',       5.5, 'shake', ['#f7e6c8','#d62f3c'], { food: true, desc: 'Thick enough to hold the straw.' }),
+  // Weather and season
+  p('wx1','thread','Storm Umbrella', 24, 'umbrella', ['#2374ab','#14163a'], { tags: 'rain weather', desc: 'Opens in one press, survives Marszałkowska.' }),
+  p('wx2','thread','Wool Scarf', 29, 'scarf', ['#c2401c','#f2c14e'], { tags: 'winter warm snow', desc: 'Long enough for two.' }),
+  p('wx3','thread','Pom Beanie', 22, 'beanie', ['#7b4bc4','#ffffff'], { tags: 'winter warm hat snow', desc: 'Ribbed wool, big pom.' }),
+  p('wx4','grind','Hot Chocolate', 4.5, 'cup', ['#5a3018','#fff'], { food: true, tags: 'drink warm winter cocoa', desc: 'Dark, thick, a little salt.' }),
+  p('xm1','stage','Gingerbread Heart', 6, 'gingerbread', ['#a8642f','#fff'], { food: true, tags: 'christmas gift sweet', desc: 'Iced by hand.' }),
+  p('xm2','stage','Glass Bauble', 14, 'bauble', ['#b3202c','#e7c27a'], { tags: 'christmas decoration gift', desc: 'Mouth-blown, one of each.' }),
+  p('xm3','stage','Spiced Apple Punch', 5, 'cup', ['#c8531f','#fff'], { food: true, tags: 'christmas drink warm', desc: 'Alcohol free, full of cloves.' }),
+  p('xm4','stage','Beeswax Candle', 12, 'candle', ['#f2d08a','#b3202c'], { tags: 'christmas gift', desc: 'Smells like a chapel and a kitchen.' }),
+  p('vd1','stage','Rose Box', 25, 'rosebox', ['#c9214f','#f7d3dd'], { tags: 'valentine gift flowers', desc: 'Twelve preserved roses.' }),
   // Vita+
   p('v1','vita','Whey Vanilla 1 kg', 32, 'jar', ['#2aa876','#e9f7f1'], { tags: 'protein supplement sport gym', desc: '24 g protein per serving.' }),
   p('v2','vita','Magnesium Night', 14, 'jar', ['#5c7fb8','#eaf0fa'], { tags: 'supplement sleep recovery', desc: 'For the evening after leg day.' }),
@@ -297,7 +307,7 @@ export const CROSS = {
   'sole-club': ['sc8','t9','mv6'], thread: ['t19','t21','l3'], 'forge-gym': ['v1','mv7','v4'], vita: ['g1','g2','gw7'], 'move-store': ['v4','g1','sc8'], fade: ['f1','f2','pf10'],
   'second-life': ['t19','s2','s3'], 'glow-lab': ['gw7','gl3','gw8'], scent: ['l3','gl1','gw3'], lustre: ['pf4','t18','l3'], 'glam-studio': ['gl2','gw8','gw3'],
   nest: ['n5','n2','gr4'], green: ['gr1','gr4','n5'], volt: ['vo6','gv1','a1'], groove: ['vo1','vo6','gv3'], 'page-bean': ['b4','n6','b2'], arcade: ['a2','vo2','kc1'],
-  'mega-stack': ['m1','m2','kc1'], napoli: ['bb1','ct1','m1'], boba: ['ct1','b2','a2'], cone: ['dg1','kc1','bb1'], spice: ['m1','bb1','ct1'], grind: ['b1','ct1','b3'], 'sky-cinema': ['kc1','m2','m1'],
+  'mega-stack': ['m1','m2','kc1'], napoli: ['bb1','ct1','m1'], boba: ['ct1','b2','a2'], cone: ['dg1','kc1','bb1'], spice: ['m1','bb1','ct1'], grind: ['b1','ct1','b3'], 'sky-cinema': ['kc1','m2','m1'], stage: ['xm2','wx4','gr4'],
 };
 
 // ---------- 12. Onboarding "Vibe check" ----------
@@ -433,6 +443,8 @@ export const MUSIC = {
   summer:   M('Summer pop', 110, { k: FOUR, s: BACK, h: OFF, chords: MAJ, pluck: true, lead: 'sine', density: 0.25 }),
   mideast:  M('Spice road', 100, { k: 'x..x....x.......', s: '......x...x...x.', h: EIGHT, chords: [[0,1,7],[0,4,7],[1,5,8],[0,4,7]], lead: 'sawtooth', density: 0.35 }),
   epic:     M('Score', 80, { k: 'x...............', chords: [[0,3,7],[-4,0,3],[3,7,10],[-2,2,5]], pad: true, bass: 'sawtooth' }),
+  xmas:     M('Winter market', 96, { chords: MAJ, h: 'x...x...x...x...', pluck: true, lead: 'sine', density: 0.32, bass: 'triangle', amb: 'crowd', vol: 0.45 }),
+  rainroof: M('Rain on the glass', 68, { amb: 'rain', pad: true, chords: MAJ, bass: null, lead: 'sine', density: 0.1, vol: 0.5 }),
   party:    M('Stage party', 128, { k: FOUR, s: BACK, h: OFF, bass: 'sawtooth', pad: true, lead: 'sawtooth', density: 0.25, vol: 0.6 }),
 };
 
@@ -488,4 +500,51 @@ export const LIVE = {
     [0, 'Hello everyone, welcome under the glass roof!', null], [4, 'First up, a blazer that forgives everything.', 't8'], [12, 'Now touch this knit. You cannot, but imagine.', 't6'], [20, 'These boots have seen rain and won.', 't17'], [28, 'A little colour for the dark months.', 't18'], [36, 'And socks. Never underestimate socks.', 'sc8'], [44, 'Thank you for watching. Prices stay until the curtain falls.', null],
   ],
   chat: [['Giulia','need that blazer'],['Tomek','do the boots run big?'],['Ana','the knit!!'],['Giulia','sold'],['Ana','who is the DJ tonight?'],['Tomek','ok those socks though']], length: 50,
+};
+
+// ---------- 25. Weather (WMO codes used by Open-Meteo) ----------
+export const WEATHER_CODES = [
+  [[0, 1], 'clear', 'clear sky'], [[2, 3], 'clouds', 'cloudy'], [[45, 48], 'fog', 'fog'],
+  [[61, 51, 53, 55, 56, 57, 63, 65, 66, 67, 80, 81, 82], 'rain', 'rain'], [[73, 71, 75, 77, 85, 86], 'snow', 'snow'], [[95, 96, 99], 'storm', 'storm'],
+];
+export const WEATHER_PROMOS = {
+  rain:   { title: 'It is raining on the glass', text: 'Stay in: a film, a book, or an umbrella for the way home.', items: ['wx1','wx4','b2'], shop: 'sky-cinema', cta: 'Choose a film' },
+  storm:  { title: 'Listen to that roof', text: 'Nobody is going anywhere. Good day for games.', items: ['wx1','wx4','a1'], shop: 'arcade', cta: 'Play something' },
+  snow:   { title: 'Snow on the roof', text: 'Hot chocolate first, then something warm to wear.', items: ['wx4','wx2','wx3'], shop: 'grind', cta: 'Warm up' },
+  fog:    { title: 'You cannot see Warsaw today', text: 'You can still see us. Come for the coffee.', items: ['wx4','n2','wx2'], shop: 'page-bean', cta: 'Read by the window' },
+  clouds: { title: 'Grey outside, not in here', text: 'A little colour for a flat sky.', items: ['t18','gw8','wx3'], shop: 'scent', cta: 'Change the mood' },
+  clear:  { title: 'Clear sky over the roof', text: 'Good light for a photo under the glass.', items: ['t21','gw7','mv3'], shop: 'photo', cta: 'Take a photo' },
+  cold:   { title: 'Below zero outside', text: 'Clear sky, cold hands. Layers and something hot.', items: ['wx2','wx3','wx4'], shop: 'grind', cta: 'Warm up' },
+};
+
+// ---------- 26. Night Mode (Warsaw time, 22:00 to 06:00) ----------
+export const NIGHT = { from: 22, to: 6, pct: 12, items: ['vo1','pf7','pf9','t5','gv1','m1','n2','l3'] };
+
+// ---------- 27. Seasons. from / to = month * 100 + day. `sale` lowers prices, `market` fills the atrium huts ----------
+export const SEASONS = [
+  { id: 'xmas', from: 1201, to: 1226, title: 'Winter market in the atrium', text: 'Wooden huts, warm lights, small presents.', music: 'xmas', theme: 'xmas', market: ['xm1','xm2','xm3','xm4','wx3','wx4'] },
+  { id: 'sales', from: 102, to: 131, title: 'January sales', text: 'The winter rails are going.', theme: 'sale', sale: { pct: 25, label: 'January sale', shops: ['thread','sole-club','move-store'] } },
+  { id: 'valentine', from: 207, to: 214, title: 'Two under one roof', text: 'Mega Stack bakes heart buns until the 14th.', theme: 'love', market: ['vd1','pf4','l3','pf5'] },
+  { id: 'blackfriday', from: 1120, to: 1130, title: 'Black Friday week', text: 'Electronics, beauty and sneakers, marked down until Monday.', theme: 'dark', sale: { pct: 30, label: 'Black Friday', shops: ['volt','glow-lab','sole-club'] } },
+];
+
+// ---------- 28. Make-up mirror ----------
+export const MAKEUP = {
+  lips:  [['None', null], ['Rose', '#c95c82'], ['Red', '#b3122f'], ['Berry', '#7a1f4a'], ['Coral', '#ec6a50'], ['Nude', '#b5786a']],
+  blush: [['None', null], ['Peach', '#f2916b'], ['Pink', '#ec6f95'], ['Plum', '#a94a78']],
+  liner: [['None', 0], ['Classic', 1], ['Wing', 2]],
+  product: 'gw8',
+};
+
+// ---------- 29. Traffic simulator (PM Mode). Probabilities are per visitor ----------
+export const SIM = {
+  visitors: 100, returning: 0.28,
+  channels: [ // arrival id, share of traffic, conversion multiplier
+    ['tiktok', 0.24, 0.75], ['instagram', 0.2, 0.9], ['google', 0.2, 1.35], ['chatgpt', 0.08, 1.2], ['friend', 0.1, 1.6], ['train', 0.08, 0.8], ['metro', 0.06, 0.8], ['car', 0.04, 1.1],
+  ],
+  activate: 0.66, viewItem: 0.84, addToCart: 0.54, beginCheckout: 0.68,
+  purchase: { A: 0.42, B: 0.53 },                    // checkout completion by free delivery variant
+  share: 0.24, friendJoins: 0.36, bookService: 0.1, coupon: 0.15, exitSurvey: 0.4,
+  basket: [1, 1, 1, 2, 2, 3],                        // number of items, picked at random
+  reasons: ['price', 'delivery_cost', 'browsing', 'come_back'],
 };

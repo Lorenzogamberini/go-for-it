@@ -14,10 +14,10 @@ export const EVENTS = {
   first_visit:      e(A, 'Arrival selector', 'arrival', 'Compare new users by channel'),
   session_start:    e(A, 'Arrival selector', 'arrival, visit_number', 'Sessions by channel'),
   mall_enter:       e(A, 'Enter the mall button', 'arrival', 'Landing to entry conversion'),
-  view_promotion:   e(A, 'Atrium highlights', 'promotion_name, creative_slot', 'Promotion reach'),
+  view_promotion:   e(A, 'Atrium highlights, season, weather, Night Deals', 'promotion_name, creative_slot', 'Promotion reach'),
   referral_click:   e(A, 'Referral link landing', 'ref_code', 'Invite link click volume'),
   // Activation
-  select_promotion: e(V, 'Atrium highlight button', 'promotion_name, creative_slot', 'Promotion click-through'),
+  select_promotion: e(V, 'Atrium highlight, weather window', 'promotion_name, creative_slot', 'Promotion click-through'),
   view_item_list:   e(V, 'Shop interior', 'item_list_id, item_count', 'Shop traffic'),
   view_item:        e(V, 'Product window', 'currency, value, items', 'Product interest'),
   floor_change:     e(V, 'Elevator, map, building', 'from_floor, to_floor', 'Depth of exploration'),
@@ -26,7 +26,7 @@ export const EVENTS = {
   item_built:       e(V, 'Food builders', 'item_type, layers, height', 'Builder completion'),
   outfit_created:   e(V, 'AI Stylist, mannequin', 'method, value, items', 'Outfit to bundle conversion'),
   customize_product:e(V, 'Customizers', 'item_id, option', 'Customisation uplift'),
-  virtual_tryon:    e(V, 'Make-up try-on', 'look', 'Try-on to cart conversion'),
+  virtual_tryon:    e(V, 'Make-up mirror', 'mode, lips, blush, liner', 'Try-on to cart conversion'),
   try_on:           e(V, 'Fitting room', 'item_id, size', 'Try-on to cart conversion'),
   quiz_complete:    e(V, 'Athlete quiz', 'result', 'Quiz completion'),
   room_designed:    e(V, 'Room planner', 'items, value', 'Planner to cart conversion'),
@@ -90,26 +90,49 @@ export function sessionActive() {
 export function startSession() { session = { id: 's_' + uid(8), last: Date.now(), activated: false }; store.set('gfi_session', session); }
 export function endSession() { session = null; store.set('gfi_session', null); }
 
-// ---------- KPI counters ----------
-const blank = () => ({ counts: {}, sessions: 0, newUsers: 0, returning: 0, activated: 0, revenue: 0, points: 0 });
-let m = Object.assign(blank(), store.get('gfi_metrics', {}));
+// ---------- KPI counters (real and simulated traffic are kept apart) ----------
+const blank = () => ({ counts: {}, sessions: 0, newUsers: 0, returning: 0, activated: 0, revenue: 0, points: 0, variants: {}, channels: {} });
+const read = k => { const v = store.get(k, null), b = blank(); if (v && typeof v === 'object') for (const x in b) if (typeof v[x] === typeof b[x] && v[x] !== null) b[x] = v[x]; return b; };
+let m = read('gfi_metrics'), sim = read('gfi_sim');
 let log = store.get('gfi_log', []);
 if (!Array.isArray(log)) log = [];
 const subs = new Set();
 export const onTrack = fn => { subs.add(fn); return () => subs.delete(fn); };
 export const getLog = () => log;
 export function clearLog() { log = []; store.set('gfi_log', log); subs.forEach(fn => fn(null)); }
+export function clearSimulated() { sim = blank(); store.set('gfi_sim', sim); log = log.filter(p => !p.simulated); store.set('gfi_log', log); subs.forEach(fn => fn(null)); }
 
-export function kpis() {
-  const n = k => m.counts[k] || 0, div = (a, b) => (b ? a / b : null);
-  const users = Math.max(1, m.newUsers), signups = n('referral_signup');
+const cell = () => ({ sessions: 0, begin: 0, purchases: 0, revenue: 0 });
+function count(M, p) {
+  const n = p.event, v = (M.variants[p.experiment_variant] ||= cell()), c = (M.channels[p.source] ||= cell());
+  M.counts[n] = (M.counts[n] || 0) + 1;
+  if (n === 'session_start') { M.sessions++; if (p.visit_number > 1) M.returning++; v.sessions++; c.sessions++; }
+  if (n === 'first_visit') M.newUsers++;
+  if (n === 'begin_checkout') { v.begin++; c.begin++; }
+  if (n === 'purchase') { const val = p.value || 0; M.revenue += val; v.purchases++; v.revenue += val; c.purchases++; c.revenue += val; }
+  if (n === 'earn_points') M.points += p.points || 0;
+}
+const merge = (a, b) => { const o = {}; for (const k of new Set([...Object.keys(a), ...Object.keys(b)])) { const x = a[k], y = b[k]; o[k] = typeof (x ?? y) === 'object' ? merge(x || {}, y || {}) : (x || 0) + (y || 0); } return o; };
+// scope: 'all' | 'real' | 'simulated'
+export function metrics(scope = 'all') { return scope === 'real' ? m : scope === 'simulated' ? sim : merge(m, sim); }
+export function kpis(scope = 'all') {
+  const M = metrics(scope), n = k => M.counts[k] || 0, div = (a, b) => (b ? a / b : null);
+  const users = Math.max(1, M.newUsers), signups = n('referral_signup');
   const i = n('share') / users, c = div(Math.min(signups, n('share')), n('share'));
   return {
-    sessions: m.sessions, newUsers: m.newUsers, returning: m.returning,
-    activation: div(m.activated, m.sessions), addToCart: n('add_to_cart'), beginCheckout: n('begin_checkout'),
-    purchases: n('purchase'), completion: div(n('purchase'), n('begin_checkout')), revenue: m.revenue,
-    aov: div(m.revenue, n('purchase')), points: m.points, invites: n('share'), i, conversions: signups, c, k: c == null ? null : i * c,
+    sessions: M.sessions, newUsers: M.newUsers, returning: M.returning,
+    activation: div(M.activated, M.sessions), addToCart: n('add_to_cart'), beginCheckout: n('begin_checkout'),
+    purchases: n('purchase'), completion: div(n('purchase'), n('begin_checkout')), revenue: M.revenue,
+    aov: div(M.revenue, n('purchase')), points: M.points, invites: n('share'), i, conversions: signups, c, k: c == null ? null : i * c,
+    ab: abTest(M), channels: M.channels,
   };
+}
+// Two-proportion z-test on checkout completion, variant B against A
+export function abTest(M) {
+  const A = M.variants.A || cell(), B = M.variants.B || cell(), rate = v => (v.begin ? v.purchases / v.begin : null), a = rate(A), b = rate(B);
+  let z = null, significant = false;
+  if (A.begin >= 20 && B.begin >= 20) { const p = (A.purchases + B.purchases) / (A.begin + B.begin), se = Math.sqrt(p * (1 - p) * (1 / A.begin + 1 / B.begin)); z = se ? (b - a) / se : 0; significant = Math.abs(z) >= 1.96; }
+  return { A, B, a, b, lift: a && b != null ? (b - a) / a : null, z, significant, enough: z !== null };
 }
 
 // ---------- the one and only tracking function ----------
@@ -124,18 +147,28 @@ export function track(eventName, params = {}, stage = stageOf(eventName)) {
     timestamp: new Date().toISOString(),
   };
   (window.dataLayer = window.dataLayer || []).push(payload);            // Google Tag Manager compatible
-  if (typeof window.gtag === 'function') window.gtag('event', eventName, payload); // only when GA4 is configured
-
-  m.counts[eventName] = (m.counts[eventName] || 0) + 1;
-  if (eventName === 'session_start') { m.sessions++; if (params.visit_number > 1) m.returning++; }
-  if (eventName === 'first_visit') m.newUsers++;
-  if (eventName === 'purchase') m.revenue += params.value || 0;
-  if (eventName === 'earn_points') m.points += params.points || 0;
+  sender?.(eventName, payload);                                          // GA4 / Clarity, only after consent
+  count(m, payload);
   if (stage === V && !PASSIVE.has(eventName) && !session.activated) { session.activated = true; m.activated++; }
   store.set('gfi_metrics', m); store.set('gfi_session', session);
   log = [...log, payload].slice(-250); store.set('gfi_log', log);
   subs.forEach(fn => fn(payload));
   return payload;
+}
+// Optional analytics plug in here (js/analytics.js)
+let sender = null;
+export function setSender(fn) { sender = fn; }
+
+// Simulated visitors: same events, marked simulated, never sent to GA4 or Clarity
+export function trackSimulated(payloads, activated = 0) {
+  for (const p of payloads) {
+    if (!EVENTS[p.event]) console.warn('[track] unregistered event:', p.event);
+    const full = { aarrr_stage: stageOf(p.event), simulated: true, ...p };
+    (window.dataLayer = window.dataLayer || []).push(full); count(sim, full); log.push(full);
+  }
+  sim.activated += activated;
+  log = log.slice(-250); store.set('gfi_sim', sim); store.set('gfi_log', log);
+  subs.forEach(fn => fn(null));
 }
 
 // ---------- loyalty level (here because every event carries it) ----------

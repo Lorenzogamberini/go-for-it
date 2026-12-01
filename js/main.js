@@ -3,7 +3,7 @@ import { h, $, reduced, closeLayer, toast, money } from './ui/dom.js';
 import { FLOORS, SHOPS, RULES } from './data.js';
 import { state, save } from './state.js';
 import { context, track, sessionActive, endSession } from './tracking.js';
-import { dayPhase } from './ui/roof.js';
+import { dayPhase, isNight, season, weather, loadWeather } from './context.js';
 import { header } from './ui/header.js';
 import { applyPM } from './ui/pm.js';
 import { entrance } from './views/entrance.js';
@@ -17,9 +17,11 @@ import { openVibe } from './ui/onboarding.js';
 import { stamp } from './loyalty.js';
 import { play, unlock } from './audio.js';
 import { startFriends } from './friends.js';
+import { cookieBanner } from './analytics.js';
 
-document.documentElement.dataset.time = dayPhase();
-setInterval(() => { document.documentElement.dataset.time = dayPhase(); }, 300000);
+const light = () => { document.documentElement.dataset.time = dayPhase(); document.documentElement.dataset.night = isNight() ? '1' : '0'; };
+light(); setInterval(light, 60000);
+loadWeather(); setInterval(loadWeather, 15 * 60000);
 const view = $('#view');
 let stop = null, token = 0;
 
@@ -63,7 +65,7 @@ async function route() {
   view.replaceChildren(el);
   view.classList.remove('in'); void view.offsetWidth; view.classList.add('in');
   scrollTo(0, 0);
-  play(shop?.music || floor?.music || (a === 'checkout' || a === 'order' ? 'calm' : 'atrium'));
+  play(shop?.music || floor?.music || (a === 'checkout' || a === 'order' ? 'calm' : season()?.music || (['rain', 'storm'].includes(weather().kind) ? 'rainroof' : 'atrium')));
   if (shop) stamp(shop.id);
   const title = shop?.name || floor?.name || { checkout: 'Checkout', order: 'Order' }[a] || 'Atrium';
   document.title = `${title} | Go For It`;
@@ -99,6 +101,7 @@ function start(returning) {
   if (returning === true) toast(`Welcome back, +${RULES.points.checkin} points`, '👋');
   inviteBar();
   startFriends();
+  cookieBanner();
   checkDrops(); setInterval(checkDrops, 5000);
   if (!state.onboarded && returning !== undefined) setTimeout(() => { if (!state.onboarded && context.floor === 'atrium') openVibe(route); }, 900);
 }
