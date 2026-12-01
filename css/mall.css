@@ -1,7 +1,7 @@
 /* ---------- entrance ---------- */
 .entrance{position:fixed;inset:0;z-index:100;overflow:auto;background:#090b22;color:#fff}
 .entrance canvas{position:fixed;inset:0;width:100%;height:100%}
-.gate{position:relative;min-height:100%;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;text-align:center;padding:12vh 16px 24px;gap:10px;background:linear-gradient(transparent 18%,rgba(9,11,34,.72) 48%,rgba(9,11,34,.93) 82%)}
+.gate{position:relative;min-height:100%;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;text-align:center;padding:12vh 16px calc(24px + env(safe-area-inset-bottom,0px));gap:10px;background:linear-gradient(transparent 18%,rgba(9,11,34,.72) 48%,rgba(9,11,34,.93) 82%)}
 .gate h1{font-size:clamp(3.6rem,13vw,8.6rem);font-weight:800;letter-spacing:-.045em;line-height:.9} .gate .lead{font-size:1.25rem}
 .gate .clock{font-weight:600} .gate h2{margin-top:20px;font-size:1.2rem}
 .arrivals{display:grid;grid-template-columns:repeat(8,1fr);gap:9px;width:min(1060px,100%)}
@@ -23,7 +23,7 @@
 .pmToggle{display:flex;align-items:center;gap:8px;min-height:44px;font-size:.86rem;font-weight:650;white-space:nowrap} .pmToggle i{width:38px;height:22px;border-radius:22px;background:var(--muted);position:relative;transition:.2s} .pmToggle i::after{content:'';position:absolute;width:16px;height:16px;border-radius:50%;background:#fff;top:3px;left:3px;transition:.2s} .pmToggle[aria-checked=true] i{background:#12805c} .pmToggle[aria-checked=true] i::after{left:19px}
 .bottomNav{display:none}
 @media (max-width:760px){.topNav .navbtn,.topNav .club .bar,.where{display:none}.topNav{margin-left:auto}.club{padding:0 12px}
- .bottomNav{display:grid;grid-template-columns:repeat(4,1fr);position:fixed;inset:auto 0 var(--pm-h);height:var(--nav);z-index:45;background:var(--solid);border-top:1px solid var(--line)} .bottomNav .navbtn{flex-direction:column;justify-content:center;gap:1px;font-size:.76rem;border-radius:0;padding:0} .bottomNav .count{position:absolute;top:6px;left:calc(50% + 6px)}}
+ .bottomNav{display:grid;grid-template-columns:repeat(4,1fr);position:fixed;inset:auto 0 var(--pm-h);height:var(--nav);padding-bottom:env(safe-area-inset-bottom,0px);z-index:45;background:var(--solid);border-top:1px solid var(--line)} .bottomNav .navbtn{flex-direction:column;justify-content:center;gap:1px;font-size:.76rem;border-radius:0;padding:0} .bottomNav .count{position:absolute;top:6px;left:calc(50% + 6px)}}
 @media (max-width:760px){.top{gap:8px;padding-inline:14px}.topNav{gap:10px}.logo{font-size:1.2rem}}
 @media (max-width:370px){.club>span:last-child{display:none}}
 
@@ -50,7 +50,7 @@ button.unit{background:linear-gradient(180deg,color-mix(in srgb,var(--shop) 62%,
 @media (max-width:860px){.highlights{grid-template-columns:minmax(0,1fr)}.storey{grid-template-columns:minmax(0,1fr)}.floorSign{padding:8px 12px 0;min-height:44px}.floorSign b{font-size:1.6rem}.unit{flex-basis:30%;padding:8px 10px;min-height:56px}}
 
 /* ---------- floor ---------- */
-.floorView{padding:30px 0 60px} .floorHead{display:flex;gap:22px;align-items:center;margin-bottom:26px} .bigNo{font:800 clamp(4.6rem,11vw,8rem)/.8 var(--display);color:var(--amber);letter-spacing:-.05em;-webkit-text-stroke:1px rgba(60,30,0,.25)}
+.floorView{padding:30px 0 60px} .floorHead{display:flex;gap:22px;align-items:center;margin-bottom:26px} .bigNo{font:800 clamp(4.6rem,11vw,8rem)/.8 var(--display);color:#a96100;letter-spacing:-.05em} :is([data-time=dusk],[data-time=night]) .bigNo{color:var(--amber)}
 .promenade{display:grid;grid-template-columns:repeat(auto-fill,minmax(310px,1fr));gap:20px}
 .front{display:flex;flex-direction:column;text-align:left;border-radius:var(--r);overflow:hidden;background:var(--solid);border:1px solid var(--line);box-shadow:var(--shade);transition:transform .22s} button.front:hover{transform:translateY(-5px)}
 .sign{background:color-mix(in srgb,var(--shop) 84%,#000);color:#fff;font:800 1.5rem/1 var(--display);padding:17px 20px;text-shadow:0 1px 3px rgba(0,0,0,.45);letter-spacing:-.02em}
