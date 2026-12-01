@@ -9,6 +9,7 @@ export const RULES = {
   targets: { checkoutCompletion: 0.45, kFactor: 0.3 },
   pointsPerEuro: 1,
   points: { checkin: 20, sharePending: 5, referralReward: 150, burger: 10, stylist: 10, build: 10, quiz: 15, challenge: 50, listing: 15, stamp: 5, game: 10, onboarding: 10, vote: 5, photo: 10, makeup: 10 },
+  giftWrap: 3,                           // EUR per wrapped item, or once for the whole order
   referralCredit: 15,                    // "Give EUR 15, get EUR 15"
   levels: [                              // quarterly spend needed
     { id: 'Bronze', min: 0 }, { id: 'Silver', min: 150 }, { id: 'Gold', min: 375 },
@@ -136,6 +137,39 @@ export const PRODUCTS = [
   p('t20','thread','Six-Panel Cap',    22, 'cap',     ['#6b7f4d','#4e5f36'], { slot: 'accessory', style: ['street','casual'], occ: ['trip','class'], tone: 'earth', desc: 'Washed cotton cap.' }),
   p('t21','thread','City Shades',      29, 'shades',  ['#23242b','#4a4d5c'], { slot: 'accessory', style: ['minimal','street','smart'], occ: ['trip','date','party'], tone: 'dark', desc: 'Slim acetate frames.' }),
   p('t22','thread','Leather Belt',     27, 'belt',    ['#4a2f20','#d9b25f'], { slot: 'accessory', style: ['smart','minimal'], occ: ['work','date'], tone: 'earth', desc: 'Full-grain leather, brass buckle.' }),
+  // Thread wardrobe: gender w | m | u, part = layer on the mannequin, cut = 3D pattern, fabric = material
+  p('w1','thread','Silk Blouse', 52, 'shirt', ['#f2e6da','#e0cdbb'], { sizes: WEAR, gender: 'w', part: 'top', cut: 'blouse', fabric: 'silk', desc: 'Floats when you walk.' }),
+  p('w2','thread','Chunky Cable Sweater', 64, 'sweater', ['#b3202c','#8f1722'], { sizes: WEAR, gender: 'w', part: 'top', cut: 'sweater', fabric: 'knit', desc: 'Thick cables, soft wool.' }),
+  p('w3','thread','Satin Slip Dress', 79, 'dress', ['#14573f','#0d3a2a'], { sizes: WEAR, gender: 'w', part: 'dress', cut: 'dress', fabric: 'silk', desc: 'Bias cut, thin straps.' }),
+  p('w4','thread','Ribbed Knit Dress', 69, 'dress', ['#4a3a5c','#2f2440'], { sizes: WEAR, gender: 'w', part: 'dress', cut: 'knitdress', fabric: 'knit', desc: 'Follows the body, stays warm.' }),
+  p('w5','thread','Denim Mini Skirt', 36, 'skirt', ['#4f6f9a','#35527a'], { sizes: WEAR, gender: 'w', part: 'bottom', cut: 'mini', fabric: 'denim', desc: 'Raw hem, two pockets.' }),
+  p('w6','thread','Pleated Midi Skirt', 48, 'skirt', ['#8f1722','#6a0f18'], { sizes: WEAR, gender: 'w', part: 'bottom', cut: 'midi', fabric: 'silk', desc: 'Pleats that keep dancing.' }),
+  p('w7','thread','Palazzo Trousers', 56, 'trousers', ['#efe6d8','#cfc3ae'], { sizes: WEAR, gender: 'w', part: 'bottom', cut: 'wide', fabric: 'silk', desc: 'Wide, light, high waist.' }),
+  p('w8','thread','Seamless Leggings', 29, 'trousers', ['#1f2027','#34353f'], { sizes: WEAR, gender: 'w', part: 'bottom', cut: 'leggings', fabric: 'cotton', desc: 'Second skin.' }),
+  p('w9','thread','Tailored Blazer', 98, 'jacket', ['#7a2f3c','#5c2029'], { sizes: WEAR, gender: 'w', part: 'outer', cut: 'blazer', fabric: 'wool', desc: 'One button, sharp shoulder.' }),
+  p('w10','thread','Long Wool Coat', 149, 'coat', ['#c9a274','#8f6b42'], { sizes: WEAR, gender: 'w', part: 'outer', cut: 'coat', fabric: 'wool', desc: 'Below the knee, moves with you.' }),
+  p('w11','thread','Cropped Puffer', 119, 'puffer', ['#e6e9f2','#31343c'], { sizes: WEAR, gender: 'w', part: 'outer', cut: 'puffer', fabric: 'puffer', desc: 'Light down, big volume.' }),
+  p('w12','thread','Tall Leather Boots', 129, 'boot', ['#2d1b11','#1a0f09'], { sizes: SHOE, gender: 'w', part: 'shoes', cut: 'tallboot', fabric: 'leather', desc: 'Up to the knee.' }),
+  p('w13','thread','Evening Pumps', 85, 'heel', ['#b3122f','#2a1a12'], { sizes: SHOE, gender: 'w', part: 'shoes', cut: 'heel', fabric: 'leather', desc: 'Nine centimetres of confidence.' }),
+  p('w14','thread','Top Handle Bag', 74, 'bag', ['#3a2148','#d9b25f'], { gender: 'w', part: 'bag', cut: 'bag', fabric: 'leather', desc: 'Small outside, large inside.' }),
+  p('mn1','thread','Pique Polo', 35, 'tee', ['#1f5d48','#f2f0e8'], { sizes: WEAR, gender: 'm', part: 'top', cut: 'polo', fabric: 'cotton', desc: 'Two buttons, always right.' }),
+  p('mn2','thread','Oxford Shirt', 49, 'shirt', ['#eef3fa','#c7d5ea'], { sizes: WEAR, gender: 'm', part: 'top', cut: 'shirt', fabric: 'cotton', desc: 'Button-down, soft collar.' }),
+  p('mn3','thread','Merino Crew Sweater', 68, 'sweater', ['#2b3a55','#1d2940'], { sizes: WEAR, gender: 'm', part: 'top', cut: 'sweater', fabric: 'knit', desc: 'Fine merino, no itch.' }),
+  p('mn4','thread','Suit Jacket', 139, 'jacket', ['#23283a','#171b28'], { sizes: WEAR, gender: 'm', part: 'outer', cut: 'blazer', fabric: 'wool', desc: 'Half of the suit. The good half.' }),
+  p('mn5','thread','Suit Trousers', 69, 'trousers', ['#23283a','#171b28'], { sizes: WEAR, gender: 'm', part: 'bottom', cut: 'chino', fabric: 'wool', desc: 'The other half.' }),
+  p('mn6','thread','Dark Selvedge Jeans', 72, 'trousers', ['#2c3e5c','#1c2a42'], { sizes: WEAR, gender: 'm', part: 'bottom', cut: 'jeans', fabric: 'denim', desc: 'Rigid, they learn you.' }),
+  p('mn7','thread','Bomber Jacket', 92, 'jacket', ['#4e5f36','#2f3a20'], { sizes: WEAR, gender: 'm', part: 'outer', cut: 'bomber', fabric: 'silk', desc: 'Ribbed hem, satin shine.' }),
+  p('mn8','thread','Overcoat', 159, 'coat', ['#3a3c45','#23252c'], { sizes: WEAR, gender: 'm', part: 'outer', cut: 'coat', fabric: 'wool', desc: 'For windy platforms.' }),
+  p('mn9','thread','Down Puffer', 129, 'puffer', ['#1d2a5c','#0f1838'], { sizes: WEAR, gender: 'm', part: 'outer', cut: 'puffer', fabric: 'puffer', desc: 'Minus fifteen, no problem.' }),
+  p('mn10','thread','Lace-up Ankle Boots', 99, 'boot', ['#5a3a24','#2d1b11'], { sizes: SHOE, gender: 'm', part: 'shoes', cut: 'ankle', fabric: 'leather', desc: 'Storm welt, rubber sole.' }),
+  p('mn11','thread','Penny Loafers', 82, 'loafer', ['#3b1f14','#1f110b'], { sizes: SHOE, gender: 'm', part: 'shoes', cut: 'loafer', fabric: 'leather', desc: 'No laces, no rush.' }),
+  p('mn12','thread','City Backpack', 64, 'backpack', ['#31343c','#c8641b'], { gender: 'm', part: 'bag', cut: 'backpack', fabric: 'cotton', desc: 'Laptop sleeve, hidden pocket.' }),
+  p('u1','thread','Ribbed Wool Beanie', 24, 'beanie', ['#14573f','#f2f0e8'], { gender: 'u', part: 'head', cut: 'beanie', fabric: 'knit', desc: 'Warm ears, big pom.' }),
+  p('u2','thread','Chunky Scarf', 34, 'scarf', ['#b3202c','#f2c14e'], { gender: 'u', part: 'neck', cut: 'scarf', fabric: 'knit', desc: 'Two metres of hug.' }),
+  p('u3','thread','Leather Gloves', 39, 'gloves', ['#4a2f20','#2d1b11'], { sizes: WEAR, gender: 'u', part: 'hands', cut: 'gloves', fabric: 'leather', desc: 'Touchscreen tips.' }),
+  p('u4','thread','Reindeer Ugly Sweater', 45, 'sweater', ['#8f1722','#f2f0e8'], { sizes: WEAR, gender: 'u', part: 'top', cut: 'ugly', fabric: 'knit', tags: 'christmas gift', desc: 'Proudly ugly.' }),
+  p('u5','thread','Christmas Pyjama Top', 32, 'sweater', ['#a3182b','#f2f0e8'], { sizes: WEAR, gender: 'u', part: 'top', cut: 'pjtop', fabric: 'cotton', tags: 'christmas gift', desc: 'Matching set, top half.' }),
+  p('u6','thread','Christmas Pyjama Trousers', 29, 'trousers', ['#a3182b','#f2f0e8'], { sizes: WEAR, gender: 'u', part: 'bottom', cut: 'pjbottom', fabric: 'cotton', tags: 'christmas gift', desc: 'Matching set, sofa half.' }),
   // Forge Gym
   p('g1','forge-gym','Steel Bottle',  22, 'bottle',  ['#2f9e6e','#1f6d4c'], { desc: 'Keeps cold for 24 hours.' }),
   p('g2','forge-gym','Grip Mat',      39, 'mat',     ['#4b6cb7','#2f4780'], { desc: '5 mm non-slip mat.' }),
@@ -156,6 +190,15 @@ export const PRODUCTS = [
   p('xm2','stage','Glass Bauble', 14, 'bauble', ['#b3202c','#e7c27a'], { tags: 'christmas decoration gift', desc: 'Mouth-blown, one of each.' }),
   p('xm3','stage','Spiced Apple Punch', 5, 'cup', ['#c8531f','#fff'], { food: true, tags: 'christmas drink warm', desc: 'Alcohol free, full of cloves.' }),
   p('xm4','stage','Beeswax Candle', 12, 'candle', ['#f2d08a','#b3202c'], { tags: 'christmas gift', desc: 'Smells like a chapel and a kitchen.' }),
+  p('pl1','stage','Pierniki, Toruń style', 8, 'gingerbread', ['#7a4319','#f7e6c8'], { food: true, tags: 'christmas polish sweet gift', desc: 'Honey, cloves, chocolate.' }),
+  p('pl2','stage','Grilled Oscypek with cranberry', 6.5, 'cheese', ['#e8c27a','#a3182b'], { food: true, tags: 'christmas polish food cheese', desc: 'Smoked mountain cheese, hot off the grill.' }),
+  p('pl3','stage','Grzaniec, alcohol free', 5.5, 'cup', ['#7a1426','#fff'], { food: true, tags: 'christmas polish drink warm', desc: 'Mulled, with orange and star anise.' }),
+  p('pl4','stage','Pączki with rose jam', 4, 'donut', ['#c98a4b','#f7d3dd'], { food: true, tags: 'christmas polish sweet', desc: 'Two, because one is a lie.' }),
+  p('pl5','stage','Hand-painted Bombka', 18, 'bauble', ['#1f5d7a','#f2c14e'], { tags: 'christmas polish decoration gift', desc: 'Painted from the first snowflake to the last.' }),
+  p('pl6','stage','Blown Glass Icicles', 14, 'bauble', ['#cfe6f5','#9aa0ad'], { tags: 'christmas polish decoration gift', desc: 'Six, wrapped in paper.' }),
+  p('pl7','stage','Tatra Wool Scarf', 42, 'scarf', ['#f2efe8','#4a3a2a'], { tags: 'christmas polish winter warm gift', part: 'neck', desc: 'Raw wool, smells like the mountains.' }),
+  p('pl8','stage','Hot Beetroot Barszcz', 4.5, 'cup', ['#8f1740','#fff'], { food: true, tags: 'christmas polish food warm', desc: 'Clear, with tiny dumplings.' }),
+  p('pf10x','mega-stack','Reindeer Stack', 13.5, 'burger', [], { food: true, tags: 'christmas burger eat food', desc: 'Beef, brie, cranberry, gingerbread crumbs.' }),
   p('vd1','stage','Rose Box', 25, 'rosebox', ['#c9214f','#f7d3dd'], { tags: 'valentine gift flowers', desc: 'Twelve preserved roses.' }),
   // Vita+
   p('v1','vita','Whey Vanilla 1 kg', 32, 'jar', ['#2aa876','#e9f7f1'], { tags: 'protein supplement sport gym', desc: '24 g protein per serving.' }),
@@ -187,6 +230,29 @@ export const PRODUCTS = [
   p('gw6','glow-lab','Air Gel Cream', 20, 'cream', ['#d7f0ee','#00858a'], { step: 'night', skin: ['oily','combo'], desc: 'Weightless moisture.' }),
   p('gw7','glow-lab','Sun Veil SPF 50', 18, 'bottle', ['#ffe3a3','#ff8d3a'], { step: 'protect', skin: ['any'], desc: 'The step that matters most.' }),
   p('gw8','glow-lab','Satin Lip Tint', 13, 'lipstick', ['#c95c82','#e7c27a'], { tags: 'makeup lips', desc: 'Sheer, buildable.' }),
+  // Glow Lab make-up. sizes = shades or types
+  p('gma','glow-lab','Mascara', 16, 'mascara', ['#15111a','#e7c27a'], { sizes: ['Volume black','Volume brown','Volume blue','Lengthening black','Lengthening brown','Lengthening blue','Waterproof black','Waterproof brown','Waterproof blue'], sizeLabel: 'Type', tags: 'makeup eyes lashes', desc: 'Volume, lengthening or waterproof, in three colours.' }),
+  p('ges','glow-lab','Eyeshadow Palette', 34, 'palette', ['#2a2148','#d8a93a'], { tags: 'makeup eyes glitter gift christmas', desc: 'Fourteen shades: matte, satin and glitter.' }),
+  p('gf1','glow-lab','Second Skin Foundation', 27, 'bottle', ['#e0b48e','#2a1a12'], { sizes: ['Porcelain','Ivory','Vanilla','Shell','Sand','Honey','Almond','Amber','Chestnut','Cinnamon','Cocoa','Espresso'], sizeLabel: 'Shade', tags: 'makeup face', desc: 'Twelve shades, matte or luminous.' }),
+  p('gcu','glow-lab','Eyelash Curler', 12, 'curler', ['#b8bec9','#e0517a'], { sizes: ['Classic','Heated'], sizeLabel: 'Type', tags: 'makeup eyes tool', desc: 'Classic or heated, a gentle bend.' }),
+  p('gb1','glow-lab','Beauty Blender', 9, 'sponge', ['#ff7eb0','#ffd3e2'], { sizes: ['Pink','Mint','Violet'], sizeLabel: 'Colour', tags: 'makeup tool', desc: 'Bounces foundation into the skin.' }),
+  p('gc1','glow-lab','Spot Concealer', 14, 'lipstick', ['#e3bd97','#2a1a12'], { sizes: ['Light','Medium','Deep'], sizeLabel: 'Shade', tags: 'makeup face', desc: 'Dark circles and small marks.' }),
+  p('gpw','glow-lab','Loose Powder', 18, 'jar', ['#fff1e2','#c98f9e'], { tags: 'makeup face', desc: 'Translucent, no flashback.' }),
+  p('gsp','glow-lab','Setting Spray', 17, 'spray', ['#bfe3f7','#31548f'], { tags: 'makeup face', desc: 'A fine mist that holds until midnight.' }),
+  p('gbl','glow-lab','Powder Blush', 15, 'compact', ['#ec6f95','#ffd3e2'], { sizes: ['Peach','Pink','Plum'], sizeLabel: 'Shade', tags: 'makeup cheeks', desc: 'Soft, buildable colour.' }),
+  p('gbz','glow-lab','Bronzer and Contour', 19, 'compact', ['#9b5a35','#e0b48e'], { sizes: ['Sunlit','Terracotta','Contour'], sizeLabel: 'Shade', tags: 'makeup cheeks', desc: 'Warmth or shadow, you choose.' }),
+  p('ghl','glow-lab','Highlighter', 18, 'compact', ['#ffe9c4','#c9a24a'], { sizes: ['Champagne','Rose','Ice'], sizeLabel: 'Shade', tags: 'makeup glow gift', desc: 'Moves with the light.' }),
+  p('gel','glow-lab','Liquid Eyeliner', 13, 'mascara', ['#15111a','#9aa0ad'], { sizes: ['Black','Brown','Emerald'], sizeLabel: 'Colour', tags: 'makeup eyes', desc: 'A brush tip for classic, cat-eye or graphic.' }),
+  p('gko','glow-lab','Eye Pencil', 8, 'pencil', ['#27346b','#e7c27a'], { sizes: ['Black','Nude','Navy'], sizeLabel: 'Colour', tags: 'makeup eyes', desc: 'Creamy kohl for the lower line.' }),
+  p('gbr','glow-lab','Brow Gel and Pencil', 14, 'pencil', ['#5f4028','#b8bec9'], { sizes: ['Blonde','Brown','Black'], sizeLabel: 'Colour', tags: 'makeup brows', desc: 'Draw on one side, set on the other.' }),
+  p('glk','glow-lab','Matte Lipstick', 15, 'lipstick', ['#b3122f','#e7c27a'], { sizes: ['Rose','Red','Berry','Coral','Nude'], sizeLabel: 'Shade', tags: 'makeup lips gift', desc: 'Velvet finish, holds through dinner.' }),
+  p('ggl','glow-lab','Mirror Gloss', 12, 'lipstick', ['#d93a55','#fff'], { sizes: ['Clear','Cherry','Gold shimmer'], sizeLabel: 'Shade', tags: 'makeup lips', desc: 'High shine, not sticky.' }),
+  p('glp','glow-lab','Lip Pencil', 8, 'pencil', ['#b0496a','#e7c27a'], { sizes: ['Nude','Rose','Red'], sizeLabel: 'Shade', tags: 'makeup lips', desc: 'Keeps lipstick where you put it.' }),
+  p('gba','glow-lab','Vanilla Lip Balm', 6, 'jar', ['#f2c6b4','#fff'], { tags: 'lips care winter gift', desc: 'For cold trams.' }),
+  p('gfl','glow-lab','False Lashes', 11, 'lashes', ['#15111a','#f7d3dd'], { sizes: ['Natural','Dramatic'], sizeLabel: 'Type', tags: 'makeup eyes party', desc: 'Reusable up to ten times.' }),
+  p('gp1','glow-lab','Blur Primer', 16, 'bottle', ['#fff3ea','#e0a08a'], { tags: 'makeup face', desc: 'Smooths before everything else.' }),
+  p('gnp','glow-lab','Nail Polish', 9, 'polish', ['#b3122f','#2a1a12'], { sizes: ['Christmas red','Cherry','Coral','Blush','Milk','Fir green','Navy','Lilac','Clay','Black','Sage','Gold','Silver','Ruby','Midnight'], sizeLabel: 'Colour', tags: 'nails gift', desc: 'Gloss, matte or glitter.' }),
+  p('gle','glow-lab','Coloured Lenses (demo)', 24, 'lens', ['#3f7fc4','#dff0fb'], { sizes: ['Blue','Green','Grey','Hazel','Violet'], sizeLabel: 'Colour', tags: 'eyes', desc: 'A demo product. Real lenses need a professional fitting.' }),
   // Scent Studio
   ...[['Fresh','Citrus Rail','#f2d94e'],['Fresh','Wet Garden','#7cc48a'],['Fresh','Cold Linen','#a9d6f5'],['Romantic','Rose Letter','#e07a9b'],['Romantic','Peach Skin','#f4b08a'],['Romantic','Velvet Iris','#9a7fd0'],['Night Out','Amber Neon','#d9852f'],['Night Out','Black Cherry','#7a1f3d'],['Night Out','Smoke & Vinyl','#4a4660'],['Calm','Warm Cedar','#a5764a'],['Calm','White Tea','#dfe6d2'],['Calm','Sleepy Lavender','#a89bd6']].map(([mood, name, c], i) => p('pf' + (i + 1), 'scent', name, 48 + (i % 3) * 9, 'perfume', [c, '#2a2440'], { mood, tags: 'perfume fragrance ' + mood, desc: mood + ', 50 ml eau de parfum.' })),
   // Lustre
@@ -385,7 +451,7 @@ export const MIXERS = {
     { key: 'milk', name: 'Milk', max: 1, options: [o('none','No milk',0,'transparent'), o('whole','Whole',0.4,'#fff6e6'), o('oat','Oat',0.6,'#f0dfc0'), o('coco','Coconut',0.6,'#ffffff')] },
     { key: 'pearl', name: 'Pearls', max: 2, options: [o('brown','Brown sugar',0.7,'#2b1a10'), o('popping','Popping mango',0.8,'#ff9a2e'), o('lychee','Lychee jelly',0.8,'#f7dfe6')] } ] },
   cone: { type: 'cone', noun: 'cone', base: 1.5, done: 'Hand it over', groups: [
-    { key: 'scoop', name: 'Scoops, stacked in order', max: 6, repeat: true, options: [o('vanilla','Vanilla',1.5,'#fbeec4'), o('straw','Strawberry',1.5,'#f191a9'), o('choco','Chocolate',1.5,'#6b3f25'), o('pist','Pistachio',1.8,'#a9c88a'), o('lemon','Lemon',1.5,'#f7e36b'), o('blue','Blueberry',1.8,'#7d7fc9')] },
+    { key: 'scoop', name: 'Scoops, stacked in order', max: 6, repeat: true, options: [o('vanilla','Vanilla',1.5,'#fbeec4'), o('straw','Strawberry',1.5,'#f191a9'), o('choco','Chocolate',1.5,'#6b3f25'), o('pist','Pistachio',1.8,'#a9c88a'), o('lemon','Lemon',1.5,'#f7e36b'), o('blue','Blueberry',1.8,'#7d7fc9'), { ...o('panettone','Panettone',2,'#f0cf8e'), season: true }, { ...o('ginger','Gingerbread',2,'#b9743b'), season: true }, { ...o('cinnamon','Cinnamon',2,'#e2b78f'), season: true }] },
     { key: 'extra', name: 'Extras', max: 2, options: [o('sprinkle','Sprinkles',0.4,'#ff5d8f'), o('sauce','Hot chocolate',0.6,'#3d2314')] } ] },
   spice: { type: 'wrap', noun: 'wrap', base: 6.5, done: 'Wrap it', groups: [
     { key: 'fill', name: 'Filling', max: 1, options: [o('chicken','Chicken',0,'#c98a4b'), o('falafel','Falafel',0,'#8a6b2e'), o('halloumi','Halloumi',1,'#f4e2a6')] },
@@ -414,6 +480,14 @@ export const BOOK_CLUB = { id: 'bookclub', title: 'Book club: The Escalator Keep
 // ---------- 19. Vibe Engine. Patterns are 16 steps; chords are semitones from the root ----------
 const M = (name, bpm, o) => ({ name, bpm, vol: 0.5, k: '', s: '', h: '', chords: [[0,3,7],[5,8,12],[3,7,10],[-2,2,5]], bass: 'triangle', lead: null, density: 0, root: 45, amb: null, ...o });
 const MAJ = [[0,4,7],[9,12,16],[5,9,12],[7,11,14]], JZ = [[2,5,9,12],[7,11,14,17],[0,4,7,11],[9,12,16,19]], FOUR = 'x...x...x...x...', BACK = '....x.......x...', OFF = '..x...x...x...x.', EIGHT = 'x.x.x.x.x.x.x.x.';
+// Traditional melodies in the public domain, as [semitones from C, length in eighths]; null = rest. A new tune starts when one ends.
+const JINGLE = [[4,2],[4,2],[4,4],[4,2],[4,2],[4,4],[4,2],[7,2],[0,3],[2,1],[4,8],[5,2],[5,2],[5,3],[5,1],[5,2],[4,2],[4,2],[4,1],[4,1],[4,2],[2,2],[2,2],[4,2],[2,4],[7,4],[4,2],[4,2],[4,4],[4,2],[4,2],[4,4],[4,2],[7,2],[0,3],[2,1],[4,8],[5,2],[5,2],[5,3],[5,1],[5,2],[4,2],[4,2],[4,1],[4,1],[7,2],[7,2],[5,2],[2,2],[0,8],[null,4]];
+const SILENT = [[7,3],[9,1],[7,2],[4,6],[7,3],[9,1],[7,2],[4,6],[14,4],[14,2],[11,6],[12,4],[12,2],[7,6],[9,4],[9,2],[12,3],[11,1],[9,2],[7,3],[9,1],[7,2],[4,6],[9,4],[9,2],[12,3],[11,1],[9,2],[7,3],[9,1],[7,2],[4,6],[14,4],[14,2],[17,3],[14,1],[11,2],[12,6],[16,6],[12,2],[7,2],[4,2],[7,3],[5,1],[2,2],[0,10],[null,4]];
+const DECK1 = [[7,3],[5,1],[4,2],[2,2],[0,2],[2,2],[4,2],[0,2],[2,1],[4,1],[5,1],[2,1],[4,3],[2,1],[0,2],[-1,2],[0,4]];
+const DECK = [...DECK1, ...DECK1, [2,3],[4,1],[5,2],[2,2],[4,3],[5,1],[7,2],[2,2],[4,1],[6,1],[7,2],[9,1],[11,1],[12,2],[11,2],[9,2],[7,4],[7,3],[5,1],[4,2],[2,2],[0,2],[2,2],[4,2],[0,2],[9,1],[9,1],[9,1],[9,1],[7,3],[5,1],[4,2],[2,2],[0,6],[null,4]];
+const TUNES = [JINGLE, SILENT, DECK];
+// Our own lullaby in the style of a Polish winter song (not a transcription)
+const LULLABY = [[7,2],[9,2],[7,2],[4,4],[2,2],[5,2],[7,2],[5,2],[2,6],[4,2],[5,2],[4,2],[0,4],[2,2],[4,2],[2,2],[-1,2],[0,6],[12,2],[11,2],[9,2],[7,4],[4,2],[9,2],[7,2],[5,2],[4,6],[5,2],[4,2],[2,2],[4,4],[0,2],[2,2],[4,2],[2,2],[0,6],[null,6]];
 export const MUSIC = {
   atrium:   M('Atrium ambience', 72, { amb: 'crowd', pad: true, chords: MAJ, vol: 0.4, bass: null, lead: 'sine', density: 0.12 }),
   station:  M('Station hall', 70, { amb: 'station', pad: true, bass: null, vol: 0.4 }),
@@ -443,7 +517,8 @@ export const MUSIC = {
   summer:   M('Summer pop', 110, { k: FOUR, s: BACK, h: OFF, chords: MAJ, pluck: true, lead: 'sine', density: 0.25 }),
   mideast:  M('Spice road', 100, { k: 'x..x....x.......', s: '......x...x...x.', h: EIGHT, chords: [[0,1,7],[0,4,7],[1,5,8],[0,4,7]], lead: 'sawtooth', density: 0.35 }),
   epic:     M('Score', 80, { k: 'x...............', chords: [[0,3,7],[-4,0,3],[3,7,10],[-2,2,5]], pad: true, bass: 'sawtooth' }),
-  xmas:     M('Winter market', 96, { chords: MAJ, h: 'x...x...x...x...', pluck: true, lead: 'sine', density: 0.32, bass: 'triangle', amb: 'crowd', vol: 0.45 }),
+  xmas:     M('Christmas carols', 104, { tunes: TUNES, chords: MAJ, bass: null, lead: 'triangle', amb: 'crowd', vol: 0.5, bells: true }),
+  koleda:   M('Polish winter lullaby', 84, { tunes: [LULLABY], chords: MAJ, bass: null, lead: 'sine', vol: 0.45, bells: true }),
   rainroof: M('Rain on the glass', 68, { amb: 'rain', pad: true, chords: MAJ, bass: null, lead: 'sine', density: 0.1, vol: 0.5 }),
   party:    M('Stage party', 128, { k: FOUR, s: BACK, h: OFF, bass: 'sawtooth', pad: true, lead: 'sawtooth', density: 0.25, vol: 0.6 }),
 };
@@ -478,6 +553,14 @@ export const CUSTOM_SHOE = {
   ],
   logos: [['stripe','Stripes'],['bolt','Bolt'],['dots','Dots']],
 };
+// Older Thread pieces: where they go on the mannequin and for whom
+export const PART_OF = { tee: 'top', hoodie: 'top', shirt: 'top', jacket: 'outer', trousers: 'bottom', skirt: 'bottom', sneaker: 'shoes', runner: 'shoes', boot: 'shoes', bag: 'bag', cap: 'head', shades: 'eyes', belt: 'belt', scarf: 'neck', beanie: 'head' };
+export const GENDER_OF = { t2: 'w', t13: 'w', t11: 'm', t18: 'w' };
+export const PARTS = [['top', 'Tops'], ['dress', 'Dresses'], ['bottom', 'Bottoms'], ['outer', 'Jackets and coats'], ['shoes', 'Shoes'], ['head', 'Hats'], ['neck', 'Scarves'], ['eyes', 'Glasses'], ['hands', 'Gloves'], ['bag', 'Bags'], ['belt', 'Belts']];
+export const HUES = ['#f2efe8', '#23242b', '#8f1722', '#14573f', '#1d2a5c', '#c9a274', '#7b4bc4', '#e0a08a'];
+export const POSES = [['stand', 'Standing'], ['hip', 'Hand on hip'], ['walk', 'Runway walk']];
+export const SWEATER = { price: 49, bases: ['#8f1722', '#14573f', '#1d2a5c', '#f2efe8', '#23242b', '#c8641b'], patterns: [['deer', 'Reindeer'], ['flakes', 'Snowflakes'], ['trees', 'Trees'], ['ginger', 'Gingerbread'], ['pixel', 'Pixel art']] };
+export const SIZES = { heights: [150, 205], weights: [42, 130], builds: [['slim', 'Slim', -0.5], ['medium', 'Medium', 0], ['robust', 'Robust', 0.5]], fits: [['tight', 'Close', -1], ['regular', 'Regular', 0], ['loose', 'Loose', 1]] };
 export const FITTING = { avatar: 'M', note: { '-2': 'Very tight', '-1': 'Snug', 0: 'True to size', 1: 'Relaxed', 2: 'Oversized' } };
 
 // ---------- 22. Friends (simulated, always labelled as demo) ----------
@@ -491,7 +574,18 @@ export const FRIEND_RULES = { moveSec: 14, messageSec: 50, lines: ['{n} is at {s
 // ---------- 23. Games ----------
 export const CLAW = { cost: 20, seconds: 20, prizes: [ { kind: 'coupon', coupon: 'CLAW10', color: '#ff5d8f', label: '10% off' }, { kind: 'points', points: 30, color: '#ffd25f', label: '30 points' }, { kind: 'points', points: 15, color: '#4de1d2', label: '15 points' }, { kind: 'points', points: 15, color: '#7b4bc4', label: '15 points' }, { kind: 'points', points: 50, color: '#ff8d3a', label: '50 points' } ] };
 export const MEMORY = { icons: ['sneaker','burger','vinyl','perfume','cup','plant'], leaderboard: [{ name: 'Giulia (demo)', score: 9 }, { name: 'Ana (demo)', score: 12 }, { name: 'Tomek (demo)', score: 15 }] };
-export const CONE_TOWER = { leaderboard: [{ name: 'Ana (demo)', score: 9 }, { name: 'Giulia (demo)', score: 7 }, { name: 'Tomek (demo)', score: 4 }], colors: ['#fbeec4','#f191a9','#6b3f25','#a9c88a','#f7e36b','#7d7fc9'] };
+export const CONE_TOWER = {
+  perfect: 0.09, good: 0.26,                 // tolerance as a share of the scoop width
+  period: 3400, periodMin: 1500, faster: 0.955, swing: 112, lives: 3, baseHalf: 24,
+  streak: 5, streakPct: 5, duelPct: 10, duelPoints: 15, foodShops: ['mega-stack', 'napoli', 'boba', 'cone', 'spice', 'grind', 'sky-cinema'],
+  flavours: [ // kind: dot | chunk | chip, n = pieces; season = only during the Christmas theme
+    { id: 'vanilla', name: 'Vanilla', color: '#fbeec4', bit: '#6b4a1d', kind: 'dot', n: 46 }, { id: 'choco', name: 'Chocolate', color: '#6b3f25', bit: '#4a2916', kind: 'chunk', n: 6 },
+    { id: 'straw', name: 'Strawberry', color: '#f191a9', bit: '#c9365a', kind: 'chunk', n: 12 }, { id: 'pist', name: 'Pistachio', color: '#a9c88a', bit: '#5f8a3c', kind: 'chunk', n: 10 },
+    { id: 'mint', name: 'Mint chip', color: '#a8e0cd', bit: '#3d2314', kind: 'chip', n: 14 }, { id: 'strac', name: 'Stracciatella', color: '#fbf7ee', bit: '#3d2314', kind: 'chip', n: 18 },
+    { id: 'panettone', name: 'Panettone', color: '#f0cf8e', bit: '#b0542a', kind: 'chunk', n: 12, season: true }, { id: 'ginger', name: 'Gingerbread', color: '#b9743b', bit: '#7a4319', kind: 'dot', n: 40, season: true }, { id: 'cinnamon', name: 'Cinnamon', color: '#e2b78f', bit: '#8f4f24', kind: 'dot', n: 60, season: true } ],
+  toppings: [['sprinkles', 'Sprinkles'], ['wafer', 'Wafer'], ['cherry', 'Cherry'], ['sauce', 'Chocolate sauce']],
+  leaderboard: [{ name: 'Ana (demo)', score: 1240 }, { name: 'Giulia (demo)', score: 820 }, { name: 'Tomek (demo)', score: 460 }],
+};
 
 // ---------- 24. Live shopping (simulated) ----------
 export const LIVE = {
@@ -529,12 +623,44 @@ export const SEASONS = [
 ];
 
 // ---------- 28. Make-up mirror ----------
+// Every shade is [name, colour, finish]. `product` is the catalogue id. Order = suggested order of application.
+const F = (n, c, u) => [n, c, u];
 export const MAKEUP = {
-  lips:  [['None', null], ['Rose', '#c95c82'], ['Red', '#b3122f'], ['Berry', '#7a1f4a'], ['Coral', '#ec6a50'], ['Nude', '#b5786a']],
-  blush: [['None', null], ['Peach', '#f2916b'], ['Pink', '#ec6f95'], ['Plum', '#a94a78']],
-  liner: [['None', 0], ['Classic', 1], ['Wing', 2]],
-  product: 'gw8',
+  order: ['primer', 'foundation', 'blender', 'concealer', 'powder', 'bronzer', 'blush', 'highlighter', 'brows', 'shadow', 'liner', 'kohl', 'curler', 'mascara', 'lashes', 'liplin', 'lips', 'gloss', 'spray', 'lenses'],
+  tabs: [['base', 'Base', ['primer', 'foundation', 'blender', 'concealer', 'powder', 'spray']], ['cheeks', 'Cheeks', ['bronzer', 'blush', 'highlighter']], ['eyes', 'Eyes', ['shadow', 'liner', 'kohl', 'lenses']], ['lashes', 'Lashes', ['curler', 'mascara', 'lashes']], ['brows', 'Brows', ['brows']], ['lips', 'Lips', ['liplin', 'lips', 'gloss', 'balm']]],
+  items: {
+    primer: { name: 'Primer', product: 'gp1', shades: [F('Smooth', '#fff3ea', 'blur')], tip: 'A thin layer, it keeps everything in place.' },
+    foundation: { name: 'Foundation', product: 'gf1', finishes: ['matte', 'luminous'], coverage: true, tip: 'From the centre of the face outwards.', shades: [F('Porcelain', '#f6dcc8', 'cool'), F('Ivory', '#f2d3b8', 'neutral'), F('Vanilla', '#eecba6', 'warm'), F('Shell', '#e8c1a4', 'cool'), F('Sand', '#e0b48e', 'neutral'), F('Honey', '#d6a273', 'warm'), F('Almond', '#c8946a', 'neutral'), F('Amber', '#b77e4f', 'warm'), F('Chestnut', '#a06c48', 'cool'), F('Cinnamon', '#8a5836', 'warm'), F('Cocoa', '#6f4530', 'neutral'), F('Espresso', '#51301f', 'cool')] },
+    blender: { name: 'Beauty blender', product: 'gb1', shades: [F('Pink', '#ff7eb0', ''), F('Mint', '#7fd6bd', ''), F('Violet', '#9a7be0', '')], tip: 'Bounce, never drag. Watch the edges melt.' },
+    concealer: { name: 'Concealer', product: 'gc1', shades: [F('Light', '#f5dcc2', ''), F('Medium', '#e3bd97', ''), F('Deep', '#a8744c', '')], tip: 'Tap the mirror where you need it.' },
+    powder: { name: 'Powder', product: 'gpw', shades: [F('Translucent', '#fff1e2', 'matte')], tip: 'Only where it shines.' },
+    bronzer: { name: 'Bronzer', product: 'gbz', shades: [F('Sunlit', '#b5763f', ''), F('Terracotta', '#9b5a35', ''), F('Contour', '#7d5a48', '')], tip: 'Under the cheekbones, along the jaw.' },
+    blush: { name: 'Blush', product: 'gbl', shades: [F('Peach', '#f2916b', ''), F('Pink', '#ec6f95', ''), F('Plum', '#a94a78', '')], tip: 'Smile, then the apples of the cheeks.' },
+    highlighter: { name: 'Highlighter', product: 'ghl', shades: [F('Champagne', '#ffe9c4', ''), F('Rose', '#ffd5dc', ''), F('Ice', '#e6f2ff', '')], tip: 'Cheekbones and the bridge of the nose.' },
+    brows: { name: 'Brows', product: 'gbr', finishes: ['natural', 'arched', 'bold'], shades: [F('Blonde', '#9a7a52', ''), F('Brown', '#5f4028', ''), F('Black', '#2a1d17', '')], tip: 'Short strokes, following the hair.' },
+    shadow: { name: 'Eyeshadow', product: 'ges', tip: 'Dab on the lid, blend in the crease.', shades: [F('Bone', '#ead9c4', 'matte'), F('Taupe', '#a08876', 'matte'), F('Brick', '#9c4a36', 'matte'), F('Mauve', '#9a7190', 'matte'), F('Rose satin', '#d78c93', 'satin'), F('Bronze satin', '#a8733f', 'satin'), F('Plum satin', '#6c3a66', 'satin'), F('Fir green', '#1f5d48', 'satin'), F('Christmas red', '#a51c2c', 'satin'), F('Gold', '#d8a93a', 'glitter'), F('Silver', '#c3cad6', 'glitter'), F('Midnight', '#2f3a78', 'glitter'), F('Ruby glitter', '#b3203f', 'glitter'), F('Rose gold', '#e0a08a', 'glitter')] },
+    liner: { name: 'Eyeliner', product: 'gel', finishes: ['classic', 'cat-eye', 'graphic'], shades: [F('Black', '#15111a', ''), F('Brown', '#4a2d1c', ''), F('Emerald', '#0f5b46', '')], tip: 'Start at the outer corner.' },
+    kohl: { name: 'Eye pencil', product: 'gko', shades: [F('Black', '#15111a', ''), F('Nude', '#e7c6b0', ''), F('Navy', '#27346b', '')], tip: 'Along the lower lash line.' },
+    lenses: { name: 'Coloured lenses', product: 'gle', shades: [F('Blue', '#3f7fc4', ''), F('Green', '#3f8f5a', ''), F('Grey', '#8b98a6', ''), F('Hazel', '#9a6b32', ''), F('Violet', '#7a5bb8', '')], tip: 'Demo only: real lenses need a professional fitting.' },
+    curler: { name: 'Eyelash curler', product: 'gcu', finishes: ['classic', 'heated'], shades: [F('Steel', '#b8bec9', '')], tip: 'Squeeze for five seconds, before mascara.' },
+    mascara: { name: 'Mascara', product: 'gma', finishes: ['volume', 'lengthening', 'waterproof'], shades: [F('Black', '#15111a', ''), F('Brown', '#4a2d1c', ''), F('Blue', '#24439c', '')], tip: 'Wiggle at the root, then pull through.' },
+    lashes: { name: 'False lashes', product: 'gfl', finishes: ['natural', 'dramatic'], shades: [F('Black', '#15111a', '')], tip: 'Let the glue get tacky first.' },
+    liplin: { name: 'Lip pencil', product: 'glp', shades: [F('Nude', '#a5685a', ''), F('Rose', '#b0496a', ''), F('Red', '#8f1524', '')], tip: 'Outline, then fill the corners.' },
+    lips: { name: 'Matte lipstick', product: 'glk', shades: [F('Rose', '#c95c82', 'matte'), F('Red', '#b3122f', 'matte'), F('Berry', '#7a1f4a', 'matte'), F('Coral', '#ec6a50', 'matte'), F('Nude', '#b5786a', 'matte')], tip: 'One coat, blot, one more.' },
+    gloss: { name: 'Lip gloss', product: 'ggl', shades: [F('Clear', '#ffd9de', 'gloss'), F('Cherry', '#d93a55', 'gloss'), F('Gold shimmer', '#e8b86a', 'gloss')], tip: 'Only the centre, for a fuller look.' },
+    balm: { name: 'Lip balm', product: 'gba', shades: [F('Vanilla', '#f2c6b4', 'balm')], tip: 'Before everything, or instead of it.' },
+    spray: { name: 'Setting spray', product: 'gsp', shades: [F('Mist', '#dff1ff', '')], tip: 'Two arm-lengths away, eyes closed.' },
+  },
+  looks: {
+    natural: { name: 'Natural', set: { primer: [0], foundation: [4, 'luminous'], blender: [0], blush: [0], brows: [1, 'natural'], mascara: [1, 'lengthening'], balm: [0] } },
+    xmas: { name: 'Christmas Party', set: { foundation: [4, 'matte'], blender: [0], blush: [1], highlighter: [0], shadow: [9], liner: [0, 'cat-eye'], mascara: [0, 'volume'], liplin: [2], lips: [1] } },
+    nye_glitter: { name: "New Year's Eve Glitter", set: { foundation: [4, 'luminous'], blender: [2], highlighter: [2], shadow: [10], liner: [0, 'graphic'], lashes: [0, 'dramatic'], lips: [2], gloss: [2] } },
+    winter: { name: 'Winter Glow', set: { primer: [0], foundation: [3, 'luminous'], blender: [1], blush: [1], highlighter: [1], shadow: [4], curler: [0, 'heated'], mascara: [1, 'lengthening'], gloss: [0] } },
+  },
+  bundlePct: 12, defaults: { lips: [0], blush: [0] },
+  shadeQuiz: [ { key: 'depth', ask: 'How deep is your skin?', options: [['0', 'Very light'], ['3', 'Light to medium'], ['6', 'Medium to tan'], ['9', 'Deep']] }, { key: 'under', ask: 'What colour are the veins on your wrist?', options: [['cool', 'Blue or purple'], ['warm', 'Green'], ['neutral', 'A bit of both']] }, { key: 'sun', ask: 'What happens in the sun?', options: [['0', 'I burn'], ['1', 'I tan slowly'], ['2', 'I tan easily']] } ],
 };
+export const NAILS = { product: 'gnp', shades: [['Christmas red', '#b3122f', 'gloss'], ['Cherry', '#7d0f25', 'gloss'], ['Coral', '#f2705c', 'gloss'], ['Blush', '#f0b5b0', 'gloss'], ['Milk', '#f8efe6', 'gloss'], ['Fir green', '#14573f', 'gloss'], ['Navy', '#1d2a5c', 'gloss'], ['Lilac', '#b79ad6', 'matte'], ['Clay', '#a9674a', 'matte'], ['Black', '#17151c', 'matte'], ['Sage', '#8fa88a', 'matte'], ['Gold', '#d8a93a', 'glitter'], ['Silver', '#c3cad6', 'glitter'], ['Ruby', '#b3203f', 'glitter'], ['Midnight', '#2f3a78', 'glitter'], ['French', '#f6ded6', 'french'], ['Snowflakes', '#31548f', 'snow'], ['Red and gold', '#a3182b', 'redgold']] };
 
 // ---------- 29. Traffic simulator (PM Mode). Probabilities are per visitor ----------
 export const SIM = {
@@ -547,4 +673,86 @@ export const SIM = {
   share: 0.24, friendJoins: 0.36, bookService: 0.1, coupon: 0.15, exitSurvey: 0.4,
   basket: [1, 1, 1, 2, 2, 3],                        // number of items, picked at random
   reasons: ['price', 'delivery_cost', 'browsing', 'come_back'],
+  // Christmas paths, only while the theme is on. `lift` = how much a claimed reward raises the chance to check out and buy (an assumption, change it freely)
+  santa: { seen: 0.55, claim: { percent: 0.66, free_shipping: 0.58, extra_spin: 0.4 }, lift: { pct_10_none: 1.1, pct_15_none: 1.15, pct_20_none: 1.19, pct_x_min50: 1.14, pct_x_min100: 1.12, pct_x_min200: 1.03, free_shipping: 1.12, extra_spin: 1.02 }, expiry: { '30min': 1.06, day: 1 }, expire: 0.45 },
+  advent: 0.32, adventStreak: [1, 1, 1, 2, 2, 3, 5, 7], giftCard: 0.06, redeem: 0.5, letter: 0.07, letterBuy: 0.22, secretSanta: 0.04, xmasJoin: 0.3, finder: 0.14, wrap: 0.22, abandonBack: 0.3, recoverClick: 0.5, recoverBuy: 0.55, game: 0.12, duel: 0.04,
 };
+
+// ---------- 30. Seasonal themes. Dates are month * 100 + day, Warsaw time; a theme may cross the year. Add a row to add a theme ----------
+export const THEMES = [
+  { id: 'christmas', from: 1201, to: 131, label: 'Christmas at Go For It', phases: [
+    { id: 'christmas', from: 1201, to: 1227 }, { id: 'newyear', from: 1228, to: 107 }, { id: 'wintersales', from: 108, to: 131 } ] },
+];
+
+// ---------- 31. Margin. Product cost = price * (1 - gross margin of the shop), unless a product has its own `cost` ----------
+export const MARGIN = {
+  default: 0.5, guardrail: 0.18, shippingCost: 4.9, wrapCost: 0.9,
+  shops: { 'sole-club': 0.48, thread: 0.58, 'move-store': 0.45, 'glow-lab': 0.66, scent: 0.62, lustre: 0.6, nest: 0.45, volt: 0.24, groove: 0.4, 'page-bean': 0.38, vita: 0.42, green: 0.5, arcade: 0.35, 'second-life': 0.6 },
+};
+
+// ---------- 32. Santa. Experiment `santa_reward_test`: every variant is one reward; weight = relative probability ----------
+export const SANTA = {
+  delay: [120, 300], retry: 30,                    // seconds of visible browsing before he comes; wait after the bag or checkout
+  holdout: 0.1,                                    // share of visitors who never see him
+  minutes: 30, warnMinutes: 5, expiryTest: ['30min', 'day'],   // both expiries are tested against each other
+  pcts: [10, 15, 20],
+  variants: [
+    { id: 'pct_10_none', pct: 10, weight: 2 }, { id: 'pct_15_none', pct: 15, weight: 2 }, { id: 'pct_20_none', pct: 20, weight: 1 },
+    { id: 'pct_x_min50', min: 50, weight: 2 }, { id: 'pct_x_min100', min: 100, weight: 2 }, { id: 'pct_x_min200', min: 200, weight: 1 },
+    { id: 'free_shipping', ship: true, weight: 2 }, { id: 'extra_spin', spin: true, weight: 2 } ],
+  guardrailDrops: ['pct_20_none', 'pct_15_none'],  // removed from the draw when the margin guardrail is hit and Auto-guardrail is on
+};
+
+// ---------- 33. Christmas delivery deadline (Warsaw time) ----------
+export const DEADLINE = { day: 20, hour: 23, minute: 59, pickupDay: 24 };
+
+// ---------- 34. Gift cards (always on sale) and gift wrap ----------
+export const GIFT_CARDS = {
+  amounts: [25, 50, 100], min: 10, max: 500,
+  designs: [ // season: only during the Christmas theme
+    { id: 'fir', name: 'Fir forest', season: true, colors: ['#0f4c3a', '#f2c14e'], icon: '🎄' }, { id: 'snow', name: 'First snow', season: true, colors: ['#31548f', '#ffffff'], icon: '❄️' },
+    { id: 'berry', name: 'Red berries', season: true, colors: ['#8f1722', '#ffe3a6'], icon: '🎁' }, { id: 'gold', name: 'Golden night', season: true, colors: ['#2a2148', '#ffd25f'], icon: '⭐' },
+    { id: 'glass', name: 'Glass roof', colors: ['#1f4f8f', '#eaf5fb'], icon: '🏛️' }, { id: 'amber', name: 'Amber light', colors: ['#7a3f00', '#ffe9c2'], icon: '✨' } ],
+};
+export const WRAPS = [ { id: 'snow', name: 'Snowflakes', colors: ['#31548f', '#ffffff'] }, { id: 'tartan', name: 'Red tartan', colors: ['#9b1c2b', '#f2c14e'] }, { id: 'kraft', name: 'Kraft and fir', colors: ['#b98d5a', '#1d6b48'] } ];
+
+// ---------- 35. Advent calendar, one door a day ----------
+// type: points | coupon (shop) | game (claw, cone) | preview (product) | flash (1 hour, shop)
+const DOORS = ['🕯️','🍪','🦌','🎿','🧣','🎅','🔔','🌟','☕','🎶','🧦','🍊','🧤','🛷','🎁','🍫','🐿️','🧸','❄️','🍰','🎭','📚','🥧','🎄'];
+export const ADVENT = { streaks: { 7: 70, 14: 150 }, doors: [
+  { type: 'points', points: 10 }, { type: 'coupon', shop: 'glow-lab', pct: 10 }, { type: 'game', game: 'claw' }, { type: 'preview', product: 'xm1' }, { type: 'flash', shop: 'thread', pct: 15 }, { type: 'points', points: 30 },
+  { type: 'game', game: 'cone' }, { type: 'coupon', shop: 'nest', pct: 10 }, { type: 'preview', product: 'wx4' }, { type: 'flash', shop: 'groove', pct: 20 }, { type: 'points', points: 20 }, { type: 'coupon', shop: 'page-bean', pct: 15 },
+  { type: 'game', game: 'claw' }, { type: 'flash', shop: 'sole-club', pct: 15 }, { type: 'points', points: 25 }, { type: 'coupon', shop: 'scent', pct: 12 }, { type: 'preview', product: 'xm3' }, { type: 'game', game: 'cone' },
+  { type: 'flash', shop: 'lustre', pct: 20 }, { type: 'points', points: 30 }, { type: 'coupon', shop: 'arcade', pct: 15 }, { type: 'preview', product: 'b2' }, { type: 'flash', shop: 'glow-lab', pct: 20 }, { type: 'points', points: 100 },
+].map((d, i) => ({ ...d, icon: DOORS[i] })) };
+
+// ---------- 36. Abandoned bag ----------
+export const RECOVERY = { afterMin: 30, pct: 5, minutes: 60, demoItems: ['sc1', 'gw8'] };
+
+// ---------- 37. Gift Finder ----------
+export const GIFT_FINDER = {
+  recipients: [['partner', 'My partner'], ['mum', 'Mum'], ['dad', 'Dad'], ['friend', 'A friend'], ['colleague', 'A colleague'], ['child', 'A child']],
+  ages: [['0-12', 'Under 13'], ['13-19', '13 to 19'], ['20-35', '20 to 35'], ['36-60', '36 to 60'], ['60+', 'Over 60']],
+  budgets: [['0-25', 'Up to €25', 0, 25], ['25-50', '€25 to €50', 25, 50], ['50-100', '€50 to €100', 50, 100], ['100+', 'Over €100', 100, 9999]],
+  interests: [['sport', 'Sport', ['sole-club', 'move-store', 'vita']], ['beauty', 'Beauty', ['glow-lab', 'scent']], ['fashion', 'Fashion', ['thread', 'second-life', 'lustre']], ['home', 'Home', ['nest', 'green']], ['tech', 'Tech', ['volt', 'arcade']], ['food', 'Food', ['stage', 'grind', 'page-bean']], ['music', 'Music', ['groove', 'volt']]],
+  likes: { partner: ['lustre', 'scent', 'thread'], mum: ['glow-lab', 'nest', 'green'], dad: ['groove', 'volt', 'move-store'], friend: ['arcade', 'page-bean', 'thread'], colleague: ['page-bean', 'nest', 'grind'], child: ['arcade', 'page-bean', 'move-store'] },
+  avoid: { child: ['scent', 'vita', 'lustre', 'glow-lab'] },
+};
+export const SECRET_SANTA = { min: 3, max: 15, budgets: [10, 20, 30, 50], names: ['Giulia', 'Tomek', 'Ana'] };
+
+// ---------- 38. Community tree: simulated purchases per day, levels and their reward ----------
+export const TREE = { perDay: 260, levels: [60, 120, 180, 240], rewards: ['points', 'points', 'points', 'freeship'], points: 20, freeMinutes: 60 };
+
+// ---------- 39. Shop decorations during the theme ----------
+export const DECOR = {
+  thread: ['🧶', 'Ugly sweaters are on the mannequins'], 'mega-stack': ['🍔', 'Try the Reindeer Stack with cranberry'], cone: ['🍨', 'Winter flavours: panettone, gingerbread, cinnamon'], 'glow-lab': ['💄', 'Christmas Party look: red and gold'], 'sole-club': ['👟', 'Warm socks and gift boxes'], 'move-store': ['🎿', 'Ready for the first snow'], 'forge-gym': ['🎽', 'Give a training session'], fade: ['✂️', 'A fresh cut before the photos'],
+  'second-life': ['♻️', 'Second-hand presents, first-rate stories'], scent: ['🕯️', 'Amber, orange and smoke'], lustre: ['💍', 'Engraved before Christmas Eve'], 'glam-studio': ['✨', 'Party make-up, booked today'], nest: ['🛋️', 'Candles in every window'], green: ['🌲', 'Small trees for small balconies'], volt: ['🔌', 'Batteries included'], groove: ['🎶', 'Carols on vinyl (ours)'], 'page-bean': ['📚', 'A book and a hot chocolate'], arcade: ['🕹️', 'Santa left extra tokens'],
+  napoli: ['🍕', 'Star-shaped basil'], boba: ['🧋', 'Cinnamon pearls'], spice: ['🌶️', 'Mulled spices'], grind: ['☕', 'Gingerbread latte art'], 'sky-cinema': ['🎬', 'Holiday films every night'], stage: ['🎤', 'Carols at eight'], photo: ['📸', 'Red noses provided'], station: ['🚆', 'Extra trains for the holidays'], parcel: ['📦', 'Elves are sorting'], vita: ['🍊', 'Vitamin season'], wheel: ['🎡', 'Every spin jingles'],
+};
+
+// ---------- 40. Snowball fight and Polish stalls ----------
+export const SNOWBALL = { seconds: 60, points: 15, leaderboard: [{ name: 'Tomek (demo)', score: 62 }, { name: 'Ana (demo)', score: 41 }, { name: 'Giulia (demo)', score: 28 }] };
+export const STALLS = [
+  { name: 'Babcia Piernik', color: '#8a4a1f', items: ['pl1', 'pl4'] }, { name: 'Giewont Grill', color: '#4a3a2a', fx: 'smoke', items: ['pl2'] },
+  { name: 'Grzaniec u Kuby', color: '#7a1426', fx: 'steam', items: ['pl3', 'pl8'] }, { name: 'Szklana Zima', color: '#1f5d7a', items: ['pl5', 'pl6'] }, { name: 'Owca z Tatr', color: '#3d5a3a', items: ['pl7'] },
+];

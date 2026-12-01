@@ -1,6 +1,6 @@
 // Real-world context: Warsaw time, weather (Open-Meteo, free and without key) and season.
-// For demos: ?time=day  ?weather=rain|snow|clouds|fog|storm|clear  ?night=1|0  ?season=xmas|blackfriday|sales|valentine|none
-import { SUN, SEASONS, NIGHT, WEATHER_CODES } from './data.js';
+// For demos: ?time=day  ?weather=rain|snow|clouds|fog|storm|clear  ?night=1|0  ?season=christmas|normal|newyear|sales|blackfriday|valentine  ?advent_day=N  ?nye=now
+import { SUN, SEASONS, THEMES, NIGHT, WEATHER_CODES } from './data.js';
 const q = new URLSearchParams(location.search);
 
 export function warsawNow() {
@@ -23,9 +23,39 @@ export function isNight(h = warsawNow().h) {
   return h >= NIGHT.from || h < NIGHT.to;
 }
 export function season(now = warsawNow()) {
-  if (q.has('season')) return SEASONS.find(s => s.id === q.get('season')) || null;
+  const asked = forcedSeason();
+  if (asked) return SEASONS.find(s => s.id === (asked === 'christmas' ? 'xmas' : asked)) || null;
   const n = (now.month + 1) * 100 + now.day;
   return SEASONS.find(s => n >= s.from && n <= s.to) || null;
+}
+
+// ---------- seasonal theme (Christmas look, 1 December to 31 January) ----------
+export function forcedSeason() {
+  if (q.get('nye') === 'now') return 'newyear';
+  const s = q.get('season'); if (s) return s === 'xmas' ? 'christmas' : s;
+  return q.has('advent_day') || q.get('santa') === 'now' ? 'christmas' : null;
+}
+const inside = (n, { from, to }) => from <= to ? n >= from && n <= to : n >= from || n <= to;
+// { id, label, phase } or null. Outside its dates the site goes back to normal by itself.
+export function theme(now = warsawNow()) {
+  const asked = forcedSeason(), t0 = THEMES[0], n = (now.month + 1) * 100 + now.day;
+  if (asked) { const ph = { christmas: 'christmas', newyear: 'newyear', sales: 'wintersales', wintersales: 'wintersales' }[asked]; return ph ? { id: t0.id, label: t0.label, phase: ph } : null; }
+  const t = THEMES.find(x => inside(n, x));
+  return t ? { id: t.id, label: t.label, phase: t.phases.find(p => inside(n, p))?.id || t.id } : null;
+}
+export const festive = () => theme()?.id === 'christmas';
+// Day of the Advent calendar, 1 to 24, or null outside 1-24 December. ?advent_day=N simulates a day.
+export function adventDay(now = warsawNow()) {
+  const f = +q.get('advent_day'); if (f >= 1 && f <= 24) return Math.floor(f);
+  if (!festive() || theme().phase !== 'christmas') return null;
+  if (now.month === 11) return now.day <= 24 ? now.day : null;
+  return forcedSeason() ? 12 : null;                       // ?season=christmas in another month shows day 12
+}
+// Moment in real time of a Warsaw wall-clock date
+export function warsawTime(y, mo, d, hh = 0, mi = 0) {
+  const guess = Date.UTC(y, mo, d, hh, mi), p = new Intl.DateTimeFormat('en-GB', { timeZone: 'Europe/Warsaw', hourCycle: 'h23', hour: '2-digit', day: '2-digit', minute: '2-digit' }).formatToParts(new Date(guess)), g = t => +p.find(x => x.type === t).value;
+  let off = (g('hour') * 60 + g('minute')) - (hh * 60 + mi); if (off < -720) off += 1440; if (off > 720) off -= 1440;
+  return guess - off * 60000;
 }
 
 // ---------- weather ----------

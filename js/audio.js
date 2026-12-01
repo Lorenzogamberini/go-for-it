@@ -2,6 +2,7 @@
 import { MUSIC } from './data.js';
 import { state, save } from './state.js';
 import { track } from './tracking.js';
+import { festive } from './context.js';
 
 let ctx = null, master = null, noise = null, current = null, wanted = 'atrium';
 const LEVEL = 0.3;                                    // quiet by default
@@ -43,6 +44,8 @@ export function toggleMute() {
   track('music_toggle', { state: state.muted ? 'off' : 'on' });
 }
 
+// Short sound effects: [delay, frequency, seconds, wave, volume]. Silent when muted or before the first tap
+export function sfx(list) { if (!ctx || state.muted || ctx.state !== 'running') return; for (const [d, f, s, type, v] of list) note(master, ctx.currentTime + d, f, s, type, v * 2, 6000); }
 const hz = m => 440 * Math.pow(2, (m - 69) / 12);
 const rng = seed => { let a = [...seed].reduce((x, c) => (x * 31 + c.charCodeAt(0)) >>> 0, 9); return () => { a = (a + 0x6D2B79F5) | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; };
 
@@ -64,7 +67,12 @@ function start(key) {
       tick(step, next); step = (step + 1) % 64; next += six;
     }
   }, 60);
+  // Melodies: each tune becomes a list of steps (two steps per eighth); tunes follow one another
+  const tunes = g.tunes?.map(T => { const out2 = []; for (const [p, len] of T) { out2.push([p, len * 2]); for (let k = 1; k < len * 2; k++) out2.push(null); } return out2; });
+  let tu = 0, ts = 0; const bells = g.bells || (festive() && g.vol > 0.3);
   function tick(n, t) {
+    if (tunes) { const ev = tunes[tu][ts]; if (ev && ev[0] != null) { const f = hz(g.root + 27 + ev[0]); note(out, t, f, six * ev[1] * 0.95, g.lead, 0.13, 3600); note(out, t, f * 2, six * ev[1] * 0.5, 'sine', 0.035, 6000); if (ts % 8 === 0) note(out, t, hz(g.root + 3), six * 7, 'triangle', 0.07, 900, 0.05); } if (++ts >= tunes[tu].length) { ts = 0; tu = (tu + 1) % tunes.length; } }
+    if (bells && n % 4 === 0) { hiss(out, t, 9800, 0.035, 0.05, 'highpass'); if (n % 16 === 8) hiss(out, t + six, 9800, 0.03, 0.035, 'highpass'); }
     const s = n % 16, ch = g.chords[Math.floor(n / 16) % g.chords.length];
     if (g.k[s] === 'x') kick(out, t);
     if (g.s[s] === 'x') hiss(out, t, 1800, 0.16, 0.32, 'bandpass');

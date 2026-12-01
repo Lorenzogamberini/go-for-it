@@ -1,8 +1,11 @@
 // Persistent user state. Every localStorage access is wrapped in try/catch.
+import { SANTA } from './data.js';
 const KEY = 'gfi_state_v1';
+let frozen = false;                                   // after a reset nothing may be written until the page reloads
 export const store = {
+  freeze() { frozen = true; },
   get(k, fallback = null) { try { const v = localStorage.getItem(k); return v == null ? fallback : JSON.parse(v); } catch { return fallback; } },
-  set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch { /* storage blocked: stay in memory */ } },
+  set(k, v) { if (frozen) return; try { localStorage.setItem(k, JSON.stringify(v)); } catch { /* storage blocked: stay in memory */ } },
   wipe() { try { Object.keys(localStorage).filter(k => k.startsWith('gfi_')).forEach(k => localStorage.removeItem(k)); } catch { /* ignore */ } },
 };
 export const uid = (n = 8) => Array.from({ length: n }, () => 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789'[Math.floor(Math.random() * 32)]).join('');
@@ -18,6 +21,11 @@ function fresh() {
     checkoutOpen: false, bestBurger: 0, daily: {}, pm: false,
     muted: false, vibe: null, onboarded: false, wishlist: [], drops: {}, passport: { season: '', stamps: [], done: false },
     listings: [], playlist: [], rsvps: [], raffles: [], challenge: null, shipPref: null, gameBest: 0, compare: [], parkedAt: null,
+    dyn: {}, noAuto: [], santaGroup: Math.random() < SANTA.holdout ? 'holdout' : 'exposed', santa: null, extraSpins: 0, autoGuardrail: true, snow: true, fx: true,
+    advent: null, freeClaw: 0, letter: null, letterTaken: {}, treeKey: '', snowBest: 0,
+    coneWeek: null,
+    looks: { w: {}, m: {} }, mannequin: 'w', body: null, sweater: null,
+    wrap: { mode: null, keys: [], style: 'snow', note: '' }, giftBalance: 0, giftCards: [], redeemed: [], treeFreeUntil: 0, recovering: false, left: null,
     group: [], memoryBest: 0, coneBest: 0, outfit: {}, shoe: {}, consent: null,
   };
 }
