@@ -1,5 +1,5 @@
 # Go For It: final delivery
-Status on 1 December 2026. All five phases are built and online. The checks still open are listed in section 2.
+Status on 1 December 2026. All five phases and version 2 (Christmas and new experiences) are built and online. Version 2 and its test links are described in the README. The checks still open are listed in section 2.
 
 ## 1. Public URL and QR code
 - **Site:** https://lorenzogamberini.github.io/go-for-it/
@@ -13,17 +13,17 @@ Status on 1 December 2026. All five phases are built and online. The checks stil
 | Area | What works |
 |---|---|
 | Entrance and atrium | Arrival selector with 8 sources and real UTM parameters, glass roof that follows Warsaw time, live weather (Open-Meteo), Night Mode after 22:00 with Night Deals, weather window, seasonal calendar, map with "You are here", animated elevator |
-| Floors and shops | 5 floors, 29 open spaces, 10 "Coming soon" windows with a waitlist, 119 products, 10 bookable services |
+| Floors and shops | 5 floors, 29 open spaces, 10 "Coming soon" windows with a waitlist, 182 products, 10 bookable services |
 | Sport & Street | 3D sneaker customizer, limited drop with countdown, 5-question athlete quiz, gym bookings, 10,000 steps challenge, haircut menu and bookings |
-| Fashion & Beauty | 3D mannequin, fitting room, rule-based AI Stylist, Outfit Battle, second-hand listings, make-up mirror on the webcam, routine builder, scent by mood, 3D engraved jewellery, make-up artist bookings |
+| Fashion & Beauty | 3D mannequins for women and men, fitting room, size advisor, couple runway, rule-based AI Stylist, Outfit Battle, second-hand listings, make-up mirror and nail bar on the webcam, routine builder, scent by mood, 3D engraved jewellery, make-up artist bookings |
 | Home, Tech & Culture | 3D room planner, balcony planner and maintenance booking, comparison of up to 3 products with a 3D view, listening booth and playlist, first pages and book club, claw machine, 2 minigames |
 | Food & Entertainment | Burger tower and ice cream tower with physics, pizza to stretch, top and bake, bubble tea, wraps with a spice thermometer, latte art, cinema seats with Movie + Dinner, live shopping, photobooth |
 | Arrival & Services | Station and parking information, delivery choice and order tracking, pharmacy, daily Lucky Wheel |
 | Across the mall | Music synthesised for each shop with crossfade and mute, search, Info Point, wishlist, price drop alerts, cross-selling, Vibe check, welcome back points, demo friends, group bag, split payment |
 | Loyalty and referral | Points, Bronze / Silver / Gold (Gold at €375 per quarter), Mall Passport, personal link, "Give €15, get €15", pending points that pay out only on conversion |
 | Bag and checkout | Free delivery bar, coupons, credit, 3 delivery options, Card / BLIK / Digital wallet / Pay in 3 (all simulated, no card fields), confirmation page, exit survey |
-| Measurement | One `track()` function, 61 events in 5 AARRR stages, `dataLayer`, PM Mode (badges, event log, filters, live KPIs against the 45% and 0.3 targets, JSON export), A/B test with z-test, channel table, simulator for 100 or 1,000 visitors, optional GA4 and Clarity behind a cookie banner |
-| Quality | 0 automated accessibility findings (axe-core, rules up to WCAG 2.2 AA) on every page, keyboard paths, reduced motion, fallbacks for 3D, webcam, weather, storage and CDN, "Reset demo" in PM Mode |
+| Measurement | One `track()` function, 104 events in 5 AARRR stages, `dataLayer`, PM Mode (badges, event log, filters, live KPIs against the 45% and 0.3 targets, JSON export), A/B test with z-test, channel table, simulator for 100 or 1,000 visitors, optional GA4 and Clarity behind a cookie banner |
+| Quality | 0 automated accessibility findings (axe-core, rules up to WCAG 2.2 AA) on the pages and windows tested, keyboard paths, reduced motion, fallbacks for 3D, webcam, weather, storage and CDN, "Reset demo" in PM Mode |
 
 ### Simplified, and why
 | Feature | What is different | Why |
@@ -82,31 +82,43 @@ Everything is in `js/data.js`. Line numbers refer to the published version.
 | Free delivery per variant (€60 / €40) | `RULES.freeDelivery` | 8 |
 | KPI targets (45% and 0.3) | `RULES.targets` | 9 |
 | Points per € and per action | `RULES.pointsPerEuro`, `RULES.points` | 10 to 11 |
-| Referral credit (€15) | `RULES.referralCredit` | 12 |
-| Loyalty levels (Gold €375) | `RULES.levels` | 13 to 15 |
-| Passport and price drop | `RULES.passport`, `RULES.priceDrop` | 18 to 19 |
-| Coupons | `COUPONS` | 22 to 30 |
-| Arrival sources | `ARRIVALS` | 36 to 45 |
-| Floors | `FLOORS` | 48 to 54 |
-| Shops and "Coming soon" windows | `SHOPS` | 59 to 99 |
-| Products and prices | `PRODUCTS` | 106 to 235 |
-| Bookable services, prices and times | `SERVICES` | 238 to 249 |
-| Burger ingredients and prices | `BURGER` | 264 to 283 |
-| Delivery options and payment methods | `SHIPPING`, `PAYMENTS` | 286 to 296 |
-| Atrium highlights | `HIGHLIGHTS` | 299 to 303 |
-| Pizza, drinks, ice cream, wraps | `MIXERS` | 379 to 398 |
-| Music for each shop | `MUSIC` | 417 to 449 |
-| Night Deals | `NIGHT` | 521 |
-| Seasons, sales and dates | `SEASONS` | 524 to 529 |
-| Traffic simulator probabilities | `SIM` | 540 to 550 |
+| Referral credit (€15) | `RULES.referralCredit` | 13 |
+| Loyalty levels (Gold €375) | `RULES.levels` | 14 to 16 |
+| Passport and price drop | `RULES.passport`, `RULES.priceDrop` | 19 to 20 |
+| Coupons | `COUPONS` | 23 to 31 |
+| Arrival sources | `ARRIVALS` | 37 to 46 |
+| Floors | `FLOORS` | 49 to 55 |
+| Shops and "Coming soon" windows | `SHOPS` | 60 to 100 |
+| Products and prices | `PRODUCTS` | 107 to 301 |
+| Bookable services, prices and times | `SERVICES` | 304 to 315 |
+| Burger ingredients and prices | `BURGER` | 330 to 349 |
+| Delivery options and payment methods | `SHIPPING`, `PAYMENTS` | 352 to 362 |
+| Atrium highlights | `HIGHLIGHTS` | 365 to 369 |
+| Pizza, drinks, ice cream, wraps | `MIXERS` | 445 to 464 |
+| Music for each shop | `MUSIC` | 491 to 524 |
+| Night Deals | `NIGHT` | 615 |
+| Seasons, sales and dates | `SEASONS` | 618 to 623 |
+| Traffic simulator probabilities | `SIM` | 666 to 679 |
+| Seasonal themes and dates | `THEMES` | 682 to 685 |
+| Margins and guardrail | `MARGIN` | 688 to 691 |
+| Santa rewards, holdout, expiry | `SANTA` | 694 to 704 |
+| Delivery deadline | `DEADLINE` | 707 |
+| Gift cards | `GIFT_CARDS` | 710 to 716 |
+| Advent calendar | `ADVENT` | 722 to 727 |
+| Abandoned bag | `RECOVERY` | 730 |
+| Gift Finder | `GIFT_FINDER` | 733 to 740 |
+| Make-up and looks | `MAKEUP` | 628 to 662 |
+| Ice cream game | `CONE_TOWER` | 577 to 588 |
+| Community tree | `TREE` | 744 |
+| Polish stalls | `STALLS` | 755 to 758 |
 
-A product line reads `p(id, shop, name, price, drawing, colours, extra)`. Example, line 108: `p('sc1','sole-club','Centralna Low', 89, ...)`. Change `89` to change the price.
+A product line reads `p(id, shop, name, price, drawing, colours, extra)`. Example, line 109: `p('sc1','sole-club','Centralna Low', 89, ...)`. Change `89` to change the price.
 Keep the `id` of a product or shop: other lists refer to it. GA4 and Clarity IDs go in `js/config.js`, lines 2 and 3.
 
 ## 5. Tracking plan
 `tracking-plan.csv`, also at https://lorenzogamberini.github.io/go-for-it/tracking-plan.csv
 
-- 61 events: Acquisition 5, Activation 22, Retention 16, Referral 7, Revenue 11.
+- 104 events: Acquisition 8, Activation 39, Retention 25, Referral 13, Revenue 19.
 - Columns: `event_name, aarrr_stage, ui_element, parameters, optimization_purpose`.
 - Checked line by line against `EVENTS` in `js/tracking.js`: identical. Every event listed in section 9.3 of the brief is there.
 - To regenerate it after a change: PM Mode > **Tracking plan**, or `node scripts/generate-tracking-plan.mjs`.

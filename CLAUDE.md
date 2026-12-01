@@ -10,7 +10,7 @@ Digital twin mall prototype (University of Warsaw, Performance Marketing). Site 
 - Every interaction goes through `track()` in `js/tracking.js`; register new events in `EVENTS`. Mark the clickable element with `ev: 'event_name'` in `h()` to get the PM badge.
 - A new shop: entry in `SHOPS` (`view` = file name in `js/shops/`, `music` = key of `MUSIC`). A shop may set `el.stop` to clear timers when the visitor leaves.
 - Music is synthesised in `js/audio.js` from the patterns in `MUSIC`. Search and Info Point rules are in `js/search.js`.
-- Work by phases (1 demo path, 2 full mall, 3 advanced experiences, 4 real context and measurement, 5 polish). Verify, then commit. Phases 1 to 4 are done; phase 5 (polish) still needs a real phone and Safari.
+- Work by phases (1 demo path, 2 full mall, 3 advanced experiences, 4 real context and measurement, 5 polish). Verify, then commit. Phases 1 to 4 and version 2 (Christmas) are done; phase 5 (polish) still needs a real phone and Safari.
 - 3D: `js/3d/lib.js` loads Three.js and Matter.js from CDN on demand, `stage.js` is the viewer (always give it a 2D `fallback`), `models.js` holds the procedural models. `?no3d=1` forces the fallback.
 - Shareable images: `js/ui/poster.js`. Demo friends: `js/friends.js` (always labelled as demo).
 - Context: `js/context.js` (Warsaw time, Open-Meteo weather, night, season); `js/offers.js` applies sales and Night Deals to prices once at start. Demo overrides: `?time= ?weather= ?night= ?season= ?no3d=1`.
@@ -18,5 +18,11 @@ Digital twin mall prototype (University of Warsaw, Performance Marketing). Site 
 - After changing `EVENTS`, regenerate `tracking-plan.csv` (Node script or the Tracking plan button in PM Mode).
 - After adding or removing a static import, run `python3 scripts/preload.py` (it rewrites the modulepreload list in `index.html`).
 - Accessibility: the router focuses `#view` after each page change; give every canvas game or drag a button alternative; keep text contrast at 4.5:1 day and night. Probe WebGL only through `can3D()`, and release it in `stop()`.
+- Seasonal theme: `theme()` in `js/context.js`, dates in `THEMES`; festive code in `js/xmas/`, styles in `css/xmas.css`. Everything must disappear with `?season=normal`.
+- Rewards with conditions or expiry are dynamic coupons: `grantCoupon()` in `js/cart.js`. Coupons never add up, the best one is used.
+- Pop-ups go through `requestPopup()` in `js/ui/popups.js`; full-screen effects through `takeScreen()`.
+- Product ids are unique across all shops: check before adding. Thread items need `gender`, `part`, `cut`, `fabric`; patterns live in `js/3d/mannequin.js`.
+- Make-up is painted by `js/ui/facepaint.js` on MediaPipe landmark numbers, for the webcam and the illustrated face alike.
+- A reset must call `store.freeze()` before reloading, or the leave handler writes the old state back.
 - CSS class names are global: check for collisions before adding one.
 - Run locally: `python3 scripts/serve.py 8080`.

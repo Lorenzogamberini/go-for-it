@@ -11,9 +11,17 @@ floor_change,Activation,"Elevator, map, building","from_floor, to_floor",Depth o
 onboarding_complete,Activation,Vibe check quiz,"interest, company, budget",Personalisation uptake
 experience_interact,Activation,Interactive experiences,"feature, action",Feature engagement
 item_built,Activation,Food builders,"item_type, layers, height",Builder completion
-outfit_created,Activation,"AI Stylist, mannequin","method, value, items",Outfit to bundle conversion
+outfit_created,Activation,"AI Stylist, mannequin","method, gender, value, items",Outfit to bundle conversion
+mannequin_select,Activation,Dressing room,gender,Assortment by gender
+mannequin_pose,Activation,Dressing room,pose,Viewer engagement
+runway_view,Activation,Couple runway,mode,Couples target
+size_recommendation,Activation,Size advisor,"recommended_size, category",Fewer returns
+select_size,Activation,Fitting room,"size, recommended",Advice followed
 customize_product,Activation,Customizers,"item_id, option",Customisation uplift
-virtual_tryon,Activation,Make-up mirror,"mode, lips, blush, liner",Try-on to cart conversion
+virtual_tryon,Activation,"Make-up mirror, nail mirror","mode, product_type, shade, finish",Try-on to cart conversion
+shade_match,Activation,Shade finder,"method, shades",Right shade first time
+look_applied,Activation,Ready-made looks,"look_name, items",Look to bundle conversion
+before_after_view,Activation,Before and after,,Try-on engagement
 try_on,Activation,Fitting room,"item_id, size",Try-on to cart conversion
 quiz_complete,Activation,Athlete quiz,result,Quiz completion
 room_designed,Activation,Room planner,"items, value",Planner to cart conversion
@@ -60,3 +68,38 @@ add_shipping_info,Revenue,Checkout,"shipping_tier, value",Delivery friction
 add_payment_info,Revenue,Checkout,"payment_type, value",Payment mix
 purchase,Revenue,Complete Purchase,"transaction_id, value, currency, items, payment_type",Revenue and AOV
 exit_survey_submit,Revenue,Exit survey,reason,Abandonment reasons
+advent_open,Retention,Advent calendar,"day, reward_type",Daily return
+advent_streak,Retention,Advent calendar,days,Habit strength
+advent_missed,Retention,Advent calendar,"days, last_day",Broken habits
+gift_card_purchase,Revenue,Gift cards,"value, design",Prepaid revenue
+gift_card_send,Referral,Gift cards,"value, design, send_date",New customers through gifts
+gift_card_redeem,Acquisition,"Bag, gift card link","value, new_customer",New customers acquired by gift cards
+add_gift_wrap,Revenue,"Bag, Gift Finder","style, items, value",Extra revenue per order
+cart_abandon,Revenue,Return after leaving,"items, value, minutes_away",Abandoned value
+cart_recovery_view,Revenue,Recovery window,"items, value",Recovery reach
+cart_recovery_click,Revenue,Recovery window,"items, value",Recovery click rate
+game_start,Activation,Cone Tower,"game, mode, seed",Game starts
+scoop_drop,Activation,Cone Tower,"result, offset_pct, stack_height, flavor",Difficulty tuning
+tower_collapse,Activation,Cone Tower,"scoops, lean",Difficulty tuning
+challenge_send,Referral,Cone Tower,"game, score",Invites by challenge
+challenge_accept,Referral,Challenge link,"game, rival_score",Challenge conversion
+challenge_result,Retention,Challenge link,"winner, scores",Rematches
+gift_finder_start,Activation,Gift Finder,,Gift intent
+gift_finder_complete,Activation,Gift Finder,"recipient, age, budget, interests",Gift demand
+letter_created,Referral,Letter to Santa,"items, value",Shareable wishlists
+letter_view,Acquisition,Letter link,items,Visits from letters
+letter_gift_purchase,Revenue,Letter link,"value, items",Revenue from letters
+secret_santa_create,Referral,Secret Santa,"group_size, budget",Group reach
+secret_santa_draw,Referral,Secret Santa,"group_size, budget",Groups completed
+community_tree_view,Activation,Atrium tree,"gifts, level",Social proof reach
+community_milestone,Retention,Atrium tree,"level, gifts, reward",Shared goals reached
+season_theme_view,Acquisition,Seasonal theme,"season, phase",Reach of the seasonal theme
+snow_toggle,Activation,Snow button,state,Effect acceptance
+santa_appear,Activation,Santa pop-up,"delay_seconds, page, floor, santa_variant, santa_expiry",Reach of the reward experiment
+santa_gift_reveal,Activation,Santa gift,"reward_type, discount_pct, min_spend",Reward mix shown
+santa_gift_claim,Retention,Claim my gift,"reward_type, coupon_code, santa_variant",Claim rate per variant
+santa_dismiss,Retention,No thanks,reward_type,Refusals per variant
+coupon_applied,Revenue,Bag,"coupon_code, discount_value",Cost and use of discounts
+coupon_expire_warning,Retention,Your gift badge,"coupon_code, minutes_left",Effect of urgency
+coupon_expired,Retention,Your gift badge,coupon_code,Unused rewards
+guardrail_triggered,Revenue,Margin guardrail,"margin_pct, removed",Protects the contribution margin
