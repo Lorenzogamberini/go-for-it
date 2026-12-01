@@ -10,5 +10,8 @@ Digital twin mall prototype (University of Warsaw, Performance Marketing). Site 
 - Every interaction goes through `track()` in `js/tracking.js`; register new events in `EVENTS`. Mark the clickable element with `ev: 'event_name'` in `h()` to get the PM badge.
 - A new shop: entry in `SHOPS` (`view` = file name in `js/shops/`, `music` = key of `MUSIC`). A shop may set `el.stop` to clear timers when the visitor leaves.
 - Music is synthesised in `js/audio.js` from the patterns in `MUSIC`. Search and Info Point rules are in `js/search.js`.
-- Work by phases (1 demo path, 2 full mall, 3 advanced experiences, 4 real context and measurement, 5 polish). Verify, then commit. Phases 1 and 2 are done.
+- Work by phases (1 demo path, 2 full mall, 3 advanced experiences, 4 real context and measurement, 5 polish). Verify, then commit. Phases 1 to 3 are done.
+- 3D: `js/3d/lib.js` loads Three.js and Matter.js from CDN on demand, `stage.js` is the viewer (always give it a 2D `fallback`), `models.js` holds the procedural models. `?no3d=1` forces the fallback.
+- Shareable images: `js/ui/poster.js`. Demo friends: `js/friends.js` (always labelled as demo).
+- CSS class names are global: check for collisions before adding one.
 - Run locally: `python3 scripts/serve.py 8080`.
