@@ -57,15 +57,15 @@ export function totals(shipId = null) {
 }
 
 // Simulated order: nothing is charged and no payment data exists.
-export function placeOrder(shipId, payId) {
+export function placeOrder(shipId, payId, split = 1) {
   const t = totals(needsShipping() ? shipId : null), lines = [...state.cart], id = 'GFI-' + uid(6);
   track('purchase', { transaction_id: id, ...gaCart(lines), value: t.goods, shipping: t.shipping, coupon: state.coupon || undefined,
-    credit_used: t.credit, payment_type: payId, shipping_tier: needsShipping() ? shipId : 'none' });
+    credit_used: t.credit, payment_type: payId, shipping_tier: needsShipping() ? shipId : 'none', split_members: split });
   state.credit = +(state.credit - t.credit).toFixed(2);
   for (const l of lines) if (l.type === 'service') state.bookings.push({ name: l.name, shop: l.shop, option: l.option, slotKey: l.slotKey, order: id });
   if (state.coupon && !COUPONS[state.coupon].public) state.coupons = state.coupons.filter(c => c !== state.coupon);
-  const order = { id, lines, ...t, payId, shipId: needsShipping() ? shipId : null, at: Date.now() };
-  state.orders.unshift(order); state.cart = []; state.coupon = null; state.checkoutOpen = false;
+  const order = { id, lines, ...t, split, payId, shipId: needsShipping() ? shipId : null, at: Date.now() };
+  state.orders.unshift(order); state.cart = []; state.coupon = null; state.checkoutOpen = false; state.group = [];
   save();
   return order;
 }

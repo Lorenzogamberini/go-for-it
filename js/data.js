@@ -8,7 +8,7 @@ export const RULES = {
   freeDelivery: { A: 60, B: 40 },        // A/B test: free delivery threshold per variant (EUR)
   targets: { checkoutCompletion: 0.45, kFactor: 0.3 },
   pointsPerEuro: 1,
-  points: { checkin: 20, sharePending: 5, referralReward: 150, burger: 10, stylist: 10, build: 10, quiz: 15, challenge: 50, listing: 15, stamp: 5, game: 10, onboarding: 10 },
+  points: { checkin: 20, sharePending: 5, referralReward: 150, burger: 10, stylist: 10, build: 10, quiz: 15, challenge: 50, listing: 15, stamp: 5, game: 10, onboarding: 10, vote: 5, photo: 10 },
   referralCredit: 15,                    // "Give EUR 15, get EUR 15"
   levels: [                              // quarterly spend needed
     { id: 'Bronze', min: 0 }, { id: 'Silver', min: 150 }, { id: 'Gold', min: 375 },
@@ -25,6 +25,7 @@ export const COUPONS = {
   WHEEL5:    { pct: 5,  label: '5% off from the Lucky Wheel', public: false },
   WHEEL15:   { pct: 15, label: '15% off from the Lucky Wheel', public: false },
   FREESHIP:  { pct: 0, ship: true, label: 'Free delivery on your next order', public: false },
+  CLAW10:    { pct: 10, label: '10% off from the claw machine', public: false },
   STACK10:   { pct: 10, label: '10% off from your Mega Stack burger', public: false },
 };
 
@@ -86,14 +87,15 @@ export const SHOPS = [
   soon('frame','level-2','Frame Room','Gallery','#7209b7'), soon('hobby','level-2','Tiny Parts','Model kits','#bc6c25'),
   // Top floor
   shop('mega-stack','top','Mega Stack','Burger builder','#d62f3c','burger','diner','Stack it as high as you dare. Then eat it.',['burger','fries','shake']),
-  shop('napoli','top','Napoli Express','Pizza','#2f8f4e','mixer','mandolin','Your dough, your toppings, ninety seconds in the oven.',['pizza','pizza','pizza']),
+  shop('napoli','top','Napoli Express','Pizza','#2f8f4e','pizza','mandolin','Your dough, your toppings, ninety seconds in the oven.',['pizza','pizza','pizza']),
   shop('boba','top','Boba Bar','Bubble tea','#a0629f','mixer','kpop','Tea, milk, pearls. Layer it your way.',['boba','boba','boba']),
   shop('cone','top','Cone Tower','Ice cream','#d4658f','mixer','summer','How many scoops is too many?',['cone','cone','cone']),
   shop('spice','top','Spice Route','Street food','#c8641b','mixer','mideast','Choose the sauce. Respect the thermometer.',['wrap','fries','wrap']),
   shop('grind','top','Daily Grind','Coffee','#7b4a2d','mixer','jazz','Pick the bean and the milk.',['cup','cup','cup']),
   shop('sky-cinema','top','Sky Cinema','Cinema','#31407f','cinema','epic','Choose your seat under the glass.',['ticket','popcorn','ticket']),
   shop('stage','top','Main Stage','Events','#b0368c','stage','party','See what is on, save your place.',['mic','lights','ticket']),
-  soon('photo','top','Glass Roof Photo Spot','Photobooth','#0096c7'), soon('wok','top','Night Wok','Noodles','#9d0208'),
+  shop('photo','top','Photo Spot','Photobooth','#0096c7','photo','summer','Under the glass roof, with or without a camera.',['camera','camera','camera']),
+  soon('crepe','top','Crêpe Lane','Sweet & savoury','#e09f3e'), soon('wok','top','Night Wok','Noodles','#9d0208'),
 ];
 
 // ---------- 5. Products ----------
@@ -450,3 +452,40 @@ export const FAQ = [
   { intent: 'coupon',  words: ['coupon','discount','deal','win'],  answer: 'Try one free spin at the Lucky Wheel, or use WELCOME10 at checkout.', shop: 'wheel' },
   { intent: 'food',    words: ['eat','food','hungry','lunch','dinner'], answer: 'The food court is on the top floor. Popular today:', shop: 'mega-stack' },
 ];
+
+// ---------- 21. 3D customizers ----------
+export const CUSTOM_SHOE = {
+  base: 109, id: 'sc_custom', name: 'My Sole Club',
+  shapes: [['low','Low',0],['high','High-top',12]],
+  parts: [ // key, label, colours [name, hex, extra price]
+    { key: 'upper', name: 'Upper', colors: [['Sky','#5c9bd6',0],['Bone','#efe8da',0],['Ink','#23242b',0],['Amber','#d9962f',0],['Forest','#2f6b4f',0],['Rose','#d9788f',0]] },
+    { key: 'toe', name: 'Panels', colors: [['White','#ffffff',0],['Black','#1b1c22',0],['Sand','#d8c3a0',0],['Violet','#7b4bc4',4],['Red','#c8372d',4]] },
+    { key: 'sole', name: 'Sole', colors: [['White','#f7f7f4',0],['Gum','#b5763a',5],['Black','#202126',0],['Mint','#8fe0c6',5],['Coral','#ff7a5c',5]] },
+    { key: 'laces', name: 'Laces', colors: [['White','#ffffff',0],['Black','#202126',0],['Neon','#d7ff3e',3],['Orange','#ff8d3a',3]] },
+    { key: 'logo', name: 'Logo', colors: [['Red','#e4572e',0],['Navy','#1f2358',0],['Green','#2f9e6e',0],['Gold','#e7b84a',6]] },
+  ],
+  logos: [['stripe','Stripes'],['bolt','Bolt'],['dots','Dots']],
+};
+export const FITTING = { avatar: 'M', note: { '-2': 'Very tight', '-1': 'Snug', 0: 'True to size', 1: 'Relaxed', 2: 'Oversized' } };
+
+// ---------- 22. Friends (simulated, always labelled as demo) ----------
+export const FRIENDS = [
+  { id: 'giulia', name: 'Giulia', color: '#c2401c', likes: ['thread','glow-lab','scent','lustre','boba'] },
+  { id: 'tomek',  name: 'Tomek',  color: '#2374ab', likes: ['sole-club','forge-gym','mega-stack','arcade','volt'] },
+  { id: 'ana',    name: 'Ana',    color: '#1f7a52', likes: ['page-bean','groove','green','second-life','sky-cinema'] },
+];
+export const FRIEND_RULES = { moveSec: 14, messageSec: 50, lines: ['{n} is at {s}', '{n} just left {s} smiling', '{n} says: meet me at {s}?'] };
+
+// ---------- 23. Games ----------
+export const CLAW = { cost: 20, seconds: 20, prizes: [ { kind: 'coupon', coupon: 'CLAW10', color: '#ff5d8f', label: '10% off' }, { kind: 'points', points: 30, color: '#ffd25f', label: '30 points' }, { kind: 'points', points: 15, color: '#4de1d2', label: '15 points' }, { kind: 'points', points: 15, color: '#7b4bc4', label: '15 points' }, { kind: 'points', points: 50, color: '#ff8d3a', label: '50 points' } ] };
+export const MEMORY = { icons: ['sneaker','burger','vinyl','perfume','cup','plant'], leaderboard: [{ name: 'Giulia (demo)', score: 9 }, { name: 'Ana (demo)', score: 12 }, { name: 'Tomek (demo)', score: 15 }] };
+export const CONE_TOWER = { leaderboard: [{ name: 'Ana (demo)', score: 9 }, { name: 'Giulia (demo)', score: 7 }, { name: 'Tomek (demo)', score: 4 }], colors: ['#fbeec4','#f191a9','#6b3f25','#a9c88a','#f7e36b','#7d7fc9'] };
+
+// ---------- 24. Live shopping (simulated) ----------
+export const LIVE = {
+  id: 'live_winter', title: 'Winter looks, live', host: 'Maja (demo host)', pct: 10,
+  script: [ // seconds, line, product
+    [0, 'Hello everyone, welcome under the glass roof!', null], [4, 'First up, a blazer that forgives everything.', 't8'], [12, 'Now touch this knit. You cannot, but imagine.', 't6'], [20, 'These boots have seen rain and won.', 't17'], [28, 'A little colour for the dark months.', 't18'], [36, 'And socks. Never underestimate socks.', 'sc8'], [44, 'Thank you for watching. Prices stay until the curtain falls.', null],
+  ],
+  chat: [['Giulia','need that blazer'],['Tomek','do the boots run big?'],['Ana','the knit!!'],['Giulia','sold'],['Ana','who is the DJ tonight?'],['Tomek','ok those socks though']], length: 50,
+};

@@ -16,6 +16,7 @@ import { checkDrops } from './ui/wishlist.js';
 import { openVibe } from './ui/onboarding.js';
 import { stamp } from './loyalty.js';
 import { play, unlock } from './audio.js';
+import { startFriends } from './friends.js';
 
 document.documentElement.dataset.time = dayPhase();
 setInterval(() => { document.documentElement.dataset.time = dayPhase(); }, 300000);
@@ -97,6 +98,7 @@ function start(returning) {
   applyPM();
   if (returning === true) toast(`Welcome back, +${RULES.points.checkin} points`, '👋');
   inviteBar();
+  startFriends();
   checkDrops(); setInterval(checkDrops, 5000);
   if (!state.onboarded && returning !== undefined) setTimeout(() => { if (!state.onboarded && context.floor === 'atrium') openVibe(route); }, 900);
 }

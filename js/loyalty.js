@@ -12,8 +12,8 @@ export function earn(points, reason, quiet) {
 }
 // Books the order value on the current quarter. Returns points earned and the new level, if any.
 export function rewardOrder(order) {
-  const before = level(), pts = Math.floor(order.goods * RULES.pointsPerEuro);
-  state.spend[quarter()] = +(quarterSpend() + order.goods).toFixed(2); save();
+  const before = level(), mine = +(order.goods / (order.split || 1)).toFixed(2), pts = Math.floor(mine * RULES.pointsPerEuro);
+  state.spend[quarter()] = +(quarterSpend() + mine).toFixed(2); save();
   earn(pts, 'purchase', true);
   const after = level(), up = after.id !== before.id ? after.id : null;
   if (up) track('level_up', { level: up });
