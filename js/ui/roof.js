@@ -20,7 +20,7 @@ export function dayPhase() {
 export function mountRoof(canvas, { depth = 0.5 } = {}) {
   const ctx = canvas.getContext('2d'), phase = dayPhase(), sky = SKY[phase], night = phase === 'night';
   const stars = Array.from({ length: 70 }, () => [Math.random(), Math.random(), Math.random()]);
-  let W, H, raf, last = 0, visible = true;
+  let W, H, raf, last = 0;
   const size = () => {
     const d = Math.min(devicePixelRatio || 1, 2);
     W = canvas.clientWidth; H = canvas.clientHeight;
@@ -52,9 +52,8 @@ export function mountRoof(canvas, { depth = 0.5 } = {}) {
       });
     }
   }
-  const loop = t => { raf = requestAnimationFrame(loop); if (!visible || t - last < 40) return; last = t; if (W) draw(t); };
+  const loop = t => { raf = requestAnimationFrame(loop); if (t - last < 40) return; const b = canvas.getBoundingClientRect(); if (!b.height || b.bottom < 0 || b.top > innerHeight) return; last = t; if (W) draw(t); };
   const ro = new ResizeObserver(size); ro.observe(canvas);
-  const io = new IntersectionObserver(([x]) => { visible = x.isIntersecting; }); io.observe(canvas);
   if (!reduced()) raf = requestAnimationFrame(loop);
-  return () => { cancelAnimationFrame(raf); ro.disconnect(); io.disconnect(); };
+  return () => { cancelAnimationFrame(raf); ro.disconnect(); };
 }

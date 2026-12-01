@@ -3,7 +3,7 @@ import { h, openLayerEl, closeLayer, money, toast } from './dom.js';
 import { art } from './art.js';
 import { state, save, subscribe } from '../state.js';
 import { track } from '../tracking.js';
-import { COUPONS } from '../data.js';
+import { COUPONS, FRIENDS } from '../data.js';
 import { totals, gaCart, removeLine, addOne, shopName, couponAllowed, needsShipping, threshold } from '../cart.js';
 import { openShare } from './share.js';
 
@@ -48,6 +48,15 @@ export function totalRows(t, showShip) {
     showShip && needsShipping() && r('Delivery', t.shipping ? money(t.shipping) : t.free || t.shipId ? 'Free' : 'Not chosen yet'), t.credit > 0 && r('Referral credit', '-' + money(t.credit)), r('Total', money(t.total), 'big'));
 }
 
+function groupBox(redraw) {
+  const on = state.group.length > 0;
+  return h('div.group', h('b', on ? 'Group bag' : 'Shop together'), h('p.small', on ? `You and ${state.group.map(id => FRIENDS.find(f => f.id === id)?.name).join(', ')} (demo). Split the payment at checkout.` : 'Add demo friends to this bag and split the payment.'),
+    h('div.row', FRIENDS.map(f => h('button.chip.mini', { ev: 'group_cart_create', 'aria-pressed': String(state.group.includes(f.id)), onclick: () => {
+      const had = state.group.length; state.group = state.group.includes(f.id) ? state.group.filter(x => x !== f.id) : [...state.group, f.id]; save();
+      if (!had) track('group_cart_create', { members: state.group.length + 1, ...gaCart() });
+      redraw();
+    } }, h('i.dot', { style: { background: f.color } }), f.name))));
+}
 export function openCart() {
   track('view_cart', gaCart());
   const body = h('div.cartbody');
@@ -63,7 +72,7 @@ export function openCart() {
             l.type !== 'service' && h('button', { 'aria-label': `Add one ${l.name}`, onclick: () => addOne(l.key) }, '+'),
             h('button.linkbtn', { onclick: () => removeLine(l.key) }, 'Remove'))),
         h('b', money(l.price * l.qty))))),
-      couponBox(draw), totalRows(totals()),
+      couponBox(draw), groupBox(draw), totalRows(totals()),
       h('button.btn.big', { ev: 'begin_checkout', onclick: () => { closeLayer(); location.hash = '#/checkout'; } }, 'Go to checkout'),
       h('button.btn.ghost.big', { ev: 'share', onclick: () => openShare('cart', { title: 'Share cart & vibe with a friend', withCart: true, text: 'Look what I found at Go For It' }) }, 'Share cart & vibe with a friend'),
     ] : [h('div.empty', h('p', 'Nothing in your bag yet.'), h('button.btn', { onclick: () => { closeLayer(); location.hash = '#/level-1/thread'; } }, 'Let the stylist help'))]));
