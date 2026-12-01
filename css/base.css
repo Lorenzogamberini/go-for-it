@@ -77,3 +77,5 @@ body.pm .pic::after{contain:none;width:max-content}
 @media (max-width:760px){.cookie{left:12px;width:calc(100% - 24px);bottom:calc(var(--pm-h) + var(--nav) + 66px)}}
 @media (max-width:760px){.pmBar{flex-wrap:nowrap;overflow-x:auto}}
 body.pm .unit::after{flex:none!important}
+
+.wideTile.head{background:#8f1722} .wideTile tr.best{background:#0c4a37}
