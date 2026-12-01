@@ -1,10 +1,12 @@
-// Pixel Arcade: "Catch the light" reaction game (claw machine arrives in phase 3)
+// Pixel Arcade: claw machine and two minigames
 import { h } from '../ui/dom.js';
 import { grid } from '../ui/products.js';
 import { ARCADE, RULES } from '../data.js';
 import { state, save, oncePerDay } from '../state.js';
 import { track } from '../tracking.js';
 import { earn } from '../loyalty.js';
+import { claw } from '../ui/claw.js';
+import { memory } from '../ui/memory.js';
 
 export default () => {
   let score = 0, left = 0, lit = -1, timer = null;
@@ -24,7 +26,8 @@ export default () => {
   }
   function rank() { board.replaceChildren(...[...ARCADE.leaderboard, ...(state.gameBest ? [{ name: 'You', score: state.gameBest, me: true }] : [])].sort((a, b) => b.score - a.score).map(r => h('li' + (r.me ? '.me' : ''), h('span.grow', r.name), h('b', String(r.score))))); }
   rank();
-  const el = h('div', h('section.twoCol', h('div.stack', h('h2', 'Catch the light'), info, h('div.pads', pads), h('div', startBtn)), h('div', h('h2', 'High scores'), board)), grid('arcade', 'Prize counter'));
-  el.stop = stop;
+  const cl = claw(), me = memory();
+  const el = h('div', cl, h('section.twoCol', h('div.stack', h('h2', 'Catch the light'), info, h('div.pads', pads), h('div', startBtn)), h('div', h('h2', 'High scores'), board)), me, grid('arcade', 'Prize counter'));
+  el.stop = () => { stop(); cl.stop(); me.stop(); };
   return el;
 };

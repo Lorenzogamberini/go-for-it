@@ -7,7 +7,7 @@ import { track } from '../tracking.js';
 import { addLine } from '../cart.js';
 import { earn } from '../loyalty.js';
 import { oncePerDay } from '../state.js';
-import { openShare } from '../ui/share.js';
+import { dressingRoom, outfitPoster } from '../ui/outfit.js';
 
 const SLOTS = ['top', 'bottom', 'shoes', 'accessory'];
 export function suggest(ans, n = 3) {
@@ -40,7 +40,7 @@ function look(o, i) {
         addLine({ id: 'outfit_' + o.items.map(p => p.id).join('-'), type: 'bundle', shop: 'thread', name: `Stylist look ${i + 1}`, price, pieces }, { source_feature: 'ai_stylist' });
         toast('The whole look is in your bag', '🛍️');
       } }, 'Add the look'),
-      h('button.btn.ghost', { ev: 'share', onclick: () => openShare('outfit', { title: 'Share this look', text: 'Should I get this look?' }) }, 'Share'))));
+      h('button.btn.ghost', { ev: 'share', onclick: () => outfitPoster(o.items, `Stylist look ${i + 1}`) }, 'Share'))));
 }
 
 function stylist() {
@@ -73,4 +73,4 @@ function stylist() {
   start();
   return h('section', h('h2', 'AI Stylist'), h('div.chat', log, opts), looks);
 }
-export default () => h('div', stylist(), grid('thread', 'On the rails'));
+export default () => { const room = dressingRoom(suggest), el = h('div', stylist(), room, grid('thread', 'On the rails')); el.stop = room.stop; return el; };

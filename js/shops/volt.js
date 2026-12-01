@@ -4,7 +4,20 @@ import { grid } from '../ui/products.js';
 import { product, addProduct } from '../cart.js';
 import { state, save } from '../state.js';
 import { track } from '../tracking.js';
+import { stage3d, floor, shadows } from '../3d/stage.js';
+import { gadget } from '../3d/models.js';
+import { PRODUCTS } from '../data.js';
 
+function viewer() {
+  const items = PRODUCTS.filter(p => p.shop === 'volt'); let cur = items[0], model = null;
+  const flat = h('div.pic.large'), row = h('div.row'), side = h('div.stack');
+  const st = stage3d({ label: 'Product view', camera: [0, 0.6, 6.4], fallback: () => flat, onRotate: () => track('experience_interact', { feature: 'product_3d', action: 'rotate', item_id: cur.id }), build: (T, root) => { root.add(floor(T, -1.45)); show(); } });
+  function show() { flat.style.setProperty('--tint', cur.colors[0]); flat.innerHTML = `<span>${art(cur.art, cur.colors, cur.name)}</span>`; if (!st.root) return; if (model) st.root.remove(model); model = shadows(gadget(st.T, cur.art, cur.colors)); st.root.add(model); st.redraw(); }
+  function draw() { row.replaceChildren(...items.map(p => h('button.chip', { ev: 'experience_interact', 'aria-pressed': String(p === cur), onclick: () => { cur = p; track('experience_interact', { feature: 'product_3d', action: 'view', item_id: p.id }); draw(); show(); } }, p.name))); side.replaceChildren(h('h3', cur.name), h('p', cur.desc), h('p.price.xl', money(cur.price)), h('div', h('button.btn', { ev: 'add_to_cart', onclick: () => { addProduct(cur, undefined, { source_feature: 'product_3d' }); toast(`${cur.name} is in your bag`, '🛍️'); } }, 'Add to bag'))); }
+  draw(); show();
+  const el = h('section', h('h2', 'Turn it around'), h('div.maker', st.el, h('div.stack', row, side))); el.stop = st.stop;
+  return el;
+}
 export default () => {
   const table = h('div'), btns = new Map();
   const toggle = p => {
@@ -26,5 +39,7 @@ export default () => {
   };
   const shelf = grid('volt', 'On display', { extra: p => { const b = h('button.chip.mini', { ev: 'compare_items', onclick: () => toggle(p) }, 'Compare'); btns.set(p.id, b); return b; } });
   draw();
-  return h('div', h('section', h('h2', 'Side by side'), table), shelf);
+  const v = viewer(), el = h('div', v, h('section', h('h2', 'Side by side'), table), shelf);
+  el.stop = v.stop;
+  return el;
 };
