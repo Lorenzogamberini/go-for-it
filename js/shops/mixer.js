@@ -8,6 +8,7 @@ import { earn } from '../loyalty.js';
 import { oncePerDay } from '../state.js';
 import { frameCanvas, openPoster, svgImage } from '../ui/poster.js';
 import { coneTower } from '../ui/conetower.js';
+import { festive } from '../context.js';
 import { latte } from '../ui/latte.js';
 
 const DRAW = {
@@ -42,7 +43,7 @@ export default function mixer(shop) {
     pic.dataset.pour = changed || '';
     pic.classList.toggle('done', done);
     pic.innerHTML = `<svg viewBox="0 0 220 220" role="img" aria-label="Your ${M.noun}">${DRAW[M.type](pick, done)}</svg>`;
-    opts.replaceChildren(...M.groups.map(g => h('fieldset.mixGroup', { disabled: done }, h('legend', g.name), h('div.row', g.options.map(o => { const n = pick[g.key].filter(x => x === o).length; return h('button.chip', { 'aria-pressed': String(n > 0), onclick: () => choose(g, o) }, o.color !== 'transparent' && h('i.dot', { style: { background: o.color } }), o.name, o.price > 0 && h('small', ' +' + money(o.price)), g.repeat && n > 0 && h('small', ` x${n}`)); }), g.repeat && pick[g.key].length > 0 && h('button.linkbtn', { onclick: () => { pick[g.key].pop(); draw(); } }, 'Undo')))),
+    opts.replaceChildren(...M.groups.map(g => h('fieldset.mixGroup', { disabled: done }, h('legend', g.name), h('div.row', g.options.filter(o => !o.season || festive()).map(o => { const n = pick[g.key].filter(x => x === o).length; return h('button.chip', { 'aria-pressed': String(n > 0), onclick: () => choose(g, o) }, o.color !== 'transparent' && h('i.dot', { style: { background: o.color } }), o.name, o.price > 0 && h('small', ' +' + money(o.price)), g.repeat && n > 0 && h('small', ` x${n}`)); }), g.repeat && pick[g.key].length > 0 && h('button.linkbtn', { onclick: () => { pick[g.key].pop(); draw(); } }, 'Undo')))),
       M.type === 'wrap' ? h('div.heat', h('b', ['Mild', 'Warm', 'Hot', 'Very hot', 'Sign the waiver'][Math.min(4, Math.ceil(heat() / 2.5))]), h('div.bar', { role: 'meter', 'aria-label': 'Heat', 'aria-valuemin': 0, 'aria-valuemax': 10, 'aria-valuenow': heat() }, h('i', { style: { width: heat() * 10 + '%', background: 'linear-gradient(90deg,#6fb544,#f2b632,#d0432a)' } }))) : '');
     readout.replaceChildren(h('span.big', money(price())), h('span.muted', done ? `Your ${M.noun} is ready.` : all().map(o => o.name).join(', ') || 'Start choosing.'));
     const ready = pick[M.groups[0].key].length > 0;
