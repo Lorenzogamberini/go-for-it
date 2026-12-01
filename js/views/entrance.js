@@ -23,10 +23,17 @@ export function entrance(onEnter) {
   const opts = h('div.arrivals', { role: 'radiogroup', 'aria-label': 'How did you arrive?' }, ARRIVALS.map(a =>
     h('button.arrival', { role: 'radio', 'data-id': a.id, ev: 'session_start', onclick: () => { pick = a.id; sync(); } }, h('span.ico', { 'aria-hidden': 'true' }, a.icon), h('b', a.label), h('small', a.note))));
   function sync() {
-    opts.querySelectorAll('button').forEach(b => b.setAttribute('aria-checked', String(b.dataset.id === pick)));
+    const all = [...opts.querySelectorAll('button')], at = Math.max(0, all.findIndex(b => b.dataset.id === pick));
+    all.forEach((b, i) => { b.setAttribute('aria-checked', String(b.dataset.id === pick)); b.tabIndex = i === at ? 0 : -1; });
     enter.disabled = !pick;
     hint.textContent = pick ? (pick === 'utm' ? `Arriving from ${utm.source}` : '') : 'Choose how you arrived to open the doors.';
   }
+  opts.addEventListener('keydown', ev => {                // radio group: arrow keys move the choice
+    const d = { ArrowRight: 1, ArrowDown: 1, ArrowLeft: -1, ArrowUp: -1 }[ev.key]; if (!d) return;
+    ev.preventDefault();
+    const all = [...opts.querySelectorAll('button')], b = all[(all.indexOf(document.activeElement) + d + all.length) % all.length];
+    b.focus(); b.click();
+  });
   function go() {
     const a = ARRIVALS.find(x => x.id === pick);
     state.attribution = utm && (pick === 'utm' || a?.source === utm.source || pick === 'friend') ? utm : { source: a.source, medium: a.medium, campaign: a.campaign };
