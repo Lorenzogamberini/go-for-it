@@ -8,9 +8,11 @@ import { track } from '../tracking.js';
 import { addLine } from '../cart.js';
 import { earn, winCoupon } from '../loyalty.js';
 import { draggable } from '../ui/drag.js';
+import { season } from '../context.js';
 import { physicsStack } from '../ui/physics.js';
 import { frameCanvas, openPoster, svgImage } from '../ui/poster.js';
 
+const [TOP, TOP_PX] = season()?.id === 'valentine' ? ['bunHeart', 68] : ['bunTop', 60];
 const ING = Object.fromEntries(BURGER.ingredients.map(i => [i.id, i]));
 const inner = (id, px) => layerArt(id, px).replace(/^<svg[^>]*>|<\/svg>$/g, '');
 export default function burger() {
@@ -36,7 +38,7 @@ export default function burger() {
     draw(true);
   }
   function finish() {
-    if (phys) { busy = true; phys.add(layerArt('bunTop', 60), { w: 190, dw: 220, h: 60, dx: layers.at(-1).dx * 0.5, chamfer: 22 }); draw(); setTimeout(() => { if (!dead && !fallen && busy) built(); }, 1700); }
+    if (phys) { busy = true; phys.add(layerArt(TOP, TOP_PX), { w: 190, dw: 220, h: TOP_PX, dx: layers.at(-1).dx * 0.5, chamfer: 22 }); draw(); setTimeout(() => { if (!dead && !fallen && busy) built(); }, 1700); }
     else built();
   }
   function built() {
@@ -50,7 +52,7 @@ export default function burger() {
   }
   function reset() { layers = []; done = fallen = busy = false; if (phys) { phys.clear(); base(); } draw(); }
   async function poster() {
-    const parts = [['bunBottom', 34, 0], ...layers.map(l => [l.id, ING[l.id].px, l.dx * 0.5]), ['bunTop', 60, 0]], H = parts.reduce((s, p) => s + p[1] - 1, 0) + 30;
+    const parts = [['bunBottom', 34, 0], ...layers.map(l => [l.id, ING[l.id].px, l.dx * 0.5]), [TOP, TOP_PX, 0]], H = parts.reduce((s, p) => s + p[1] - 1, 0) + 30;
     let y = H - 6; const g = parts.map(([id, px, dx]) => { y -= px - 1; return `<g transform="translate(${40 + dx} ${y})">${inner(id, px)}</g>`; }).join('');
     const img = await svgImage(`<svg viewBox="0 0 300 ${H}">${g}</svg>`, 900, H * 3);
     openPoster(frameCanvas({ title: `My ${cm()} cm burger`, sub: `${layers.length} layers from Mega Stack. Beat it.`, theme: 'party', draw: (x, r) => {
@@ -61,7 +63,7 @@ export default function burger() {
   function draw(pop) {
     if (!phys) {                                          // plain stack
       let y = 0;
-      const parts = [['bunBottom', 34, 0], ...layers.map(l => [l.id, ING[l.id].px, l.dx * 0.4]), ...(done ? [['bunTop', 60, 0]] : [])];
+      const parts = [['bunBottom', 34, 0], ...layers.map(l => [l.id, ING[l.id].px, l.dx * 0.4]), ...(done ? [[TOP, TOP_PX, 0]] : [])];
       tower.replaceChildren(...parts.map(([id, px, dx], i) => { const el = h('div.layer' + (pop && i === parts.length - 1 ? '.pop' : ''), { style: { bottom: y + 'px', '--dx': dx + 'px', 'z-index': i }, html: layerArt(id, px) }); y += px - 1; return el; }));
       tower.style.setProperty('--fit', Math.min(1, ((stage.clientHeight || 380) - 40) / (y + 30)));
       tower.style.setProperty('--sway', done ? '0deg' : Math.min(4, layers.length * 0.16) + 'deg');
