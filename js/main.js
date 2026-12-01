@@ -23,7 +23,7 @@ const light = () => { document.documentElement.dataset.time = dayPhase(); docume
 light(); setInterval(light, 60000);
 loadWeather(); setInterval(loadWeather, 15 * 60000);
 const view = $('#view');
-let stop = null, token = 0;
+let stop = null, token = 0, keepFocus = false;
 
 const signOf = id => FLOORS.find(f => f.id === id)?.sign ?? 'G';
 function elevator(from, to) {
@@ -52,7 +52,7 @@ async function route() {
   stop?.(); stop = null;
   let el;
   try {
-    if (shop) { el = await shopView(shop); stop = el.stop || null; }
+    if (shop) { el = await shopView(shop); if (my !== token) return el.stop?.(); stop = el.stop || null; }   // left before it loaded: clean up, keep the new page's stop
     else if (floor) el = floorView(floor);
     else if (a === 'checkout') { el = checkout(); stop = el.stop; }
     else if (a === 'order') el = confirmation(b);
@@ -70,6 +70,9 @@ async function route() {
   const title = shop?.name || floor?.name || { checkout: 'Checkout', order: 'Order' }[a] || 'Atrium';
   document.title = `${title} | Go For It`;
   $('#where').textContent = title;
+  view.setAttribute('aria-label', title);
+  if (!keepFocus) view.focus({ preventScroll: true });   // keyboard and screen reader users follow the page change
+  keepFocus = false;
 }
 
 // Friend's link: claim the credit and, if shared, the same cart
@@ -94,6 +97,7 @@ function sharedCart() {
 }
 
 function start(returning) {
+  $('#app').hidden = false;
   if (!$('header.top')) { const [head, bottom, info] = header(); $('#app').prepend(head); $('#app').append(bottom, info); }
   addEventListener('hashchange', route);
   route();
@@ -107,4 +111,5 @@ function start(returning) {
 }
 const newLink = new URLSearchParams(location.search).get('ref');
 if (newLink && newLink !== state.refCode && !state.invitedBy) endSession();   // an invite always shows the entrance
-if (sessionActive()) start(undefined); else document.body.append(entrance(r => { unlock(); start(r); }));
+if (sessionActive()) { keepFocus = true; start(undefined); }
+else { $('#app').hidden = true; document.body.append(entrance(r => { unlock(); start(r); })); }

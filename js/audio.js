@@ -25,8 +25,10 @@ function boot() {
 }
 // Browsers only allow sound after a user gesture: call from a click handler
 export function unlock() { if (!boot()) return; ctx.resume?.().catch(() => {}); if (!current) start(wanted); }
-addEventListener('pointerdown', unlock, { once: true });
-addEventListener('keydown', unlock, { once: true });
+const wake = ['pointerdown', 'click', 'keydown'];       // iOS accepts a tap (click), not a pointerdown: keep trying until it runs
+const tryWake = () => { unlock(); if (!ctx || ctx.state === 'running') return off(); ctx.addEventListener('statechange', () => { if (ctx.state === 'running') off(); }); };
+const off = () => wake.forEach(n => removeEventListener(n, tryWake));
+wake.forEach(n => addEventListener(n, tryWake));
 document.addEventListener('visibilitychange', () => { if (ctx) document.hidden ? ctx.suspend() : ctx.resume(); });
 
 export function play(key) {
