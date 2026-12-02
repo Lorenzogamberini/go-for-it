@@ -102,7 +102,8 @@ subscribe(() => { const a = state.cart.length ? activeCoupon() : null, c = a?.am
 // Simulated order: nothing is charged and no payment data exists.
 export function placeOrder(shipId, payId, split = 1) {
   const t = totals(needsShipping() ? shipId : null), lines = [...state.cart], id = 'GFI-' + uid(6);
-  track('purchase', { transaction_id: id, ...gaCart(lines), value: t.goods, shipping: t.shipping, coupon: t.coupon || undefined, discount_value: +(t.discount + (couponInfo(t.coupon)?.ship && needsShipping() ? saving(t.coupon, shipId).amount - t.discount : 0)).toFixed(2), margin: marginOf(lines, t), gift_wrap: t.wrap || undefined, gift_card_used: t.gift || undefined, recovery: t.coupon?.startsWith('BACK') || state.recovering ? true : undefined,
+  const cards = value(lines.filter(l => l.type === 'giftcard'));   // prepaid: counted as revenue when the balance is spent, not twice
+  track('purchase', { transaction_id: id, ...gaCart(lines), value: +(t.goods - cards).toFixed(2), gift_cards_sold: cards || undefined, shipping: t.shipping, coupon: t.coupon || undefined, discount_value: +(t.discount + (couponInfo(t.coupon)?.ship && needsShipping() ? saving(t.coupon, shipId).amount - t.discount : 0)).toFixed(2), margin: marginOf(lines, t), gift_wrap: t.wrap || undefined, gift_card_used: t.gift || undefined, recovery: t.coupon?.startsWith('BACK') || state.recovering ? true : undefined,
     credit_used: t.credit, payment_type: payId, shipping_tier: needsShipping() ? shipId : 'none', split_members: split });
   state.credit = +(state.credit - t.credit).toFixed(2); state.giftBalance = +(state.giftBalance - t.gift).toFixed(2);
   for (const l of lines) if (l.type === 'service') state.bookings.push({ name: l.name, shop: l.shop, option: l.option, slotKey: l.slotKey, order: id });

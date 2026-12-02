@@ -83,7 +83,7 @@ export const EVENTS = {
   begin_checkout:   e(R, 'Checkout button', 'currency, value, items', 'Checkout completion rate'),
   add_shipping_info:e(R, 'Checkout', 'shipping_tier, value', 'Delivery friction'),
   add_payment_info: e(R, 'Checkout', 'payment_type, value', 'Payment mix'),
-  purchase:         e(R, 'Complete Purchase', 'transaction_id, value, currency, items, payment_type', 'Revenue and AOV'),
+  purchase:         e(R, 'Complete Purchase', 'transaction_id, value (without gift cards), currency, items, payment_type, gift_cards_sold', 'Revenue and AOV'),
   exit_survey_submit: e(R, 'Exit survey', 'reason', 'Abandonment reasons'),
   // Christmas campaign
   advent_open:      e(T, 'Advent calendar', 'day, reward_type', 'Daily return'),

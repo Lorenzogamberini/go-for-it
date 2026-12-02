@@ -22,7 +22,7 @@ export function rewardOrder(order) {
   if (up) track('level_up', { level: up });
   if (state.invitedBy && state.inviteClaimed && !state.inviteFirstOrder) {
     state.inviteFirstOrder = true; save();
-    track('referral_purchase', { ref_code: state.invitedBy, value: order.goods, role: 'invitee' });
+    track('referral_purchase', { ref_code: state.invitedBy, value: rewardable(order), role: 'invitee' });
   }
   return { pts, up };
 }
