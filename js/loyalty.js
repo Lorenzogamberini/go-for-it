@@ -10,9 +10,12 @@ export function earn(points, reason, quiet) {
   track('earn_points', { points, reason });
   if (!quiet) toast(`+${points} points`, '✨');
 }
+// What counts for points and levels: the goods, without gift cards. A gift card counts later, when its balance pays for something.
+export const rewardable = o => Math.max(0, +(o.goods - o.lines.filter(l => l.type === 'giftcard').reduce((a, l) => a + l.price * l.qty, 0)).toFixed(2));
+export const pointsFor = (o, split = 1) => Math.floor(+(rewardable(o) / split).toFixed(2) * RULES.pointsPerEuro);
 // Books the order value on the current quarter. Returns points earned and the new level, if any.
 export function rewardOrder(order) {
-  const before = level(), mine = +(order.goods / (order.split || 1)).toFixed(2), pts = Math.floor(mine * RULES.pointsPerEuro);
+  const before = level(), mine = +(rewardable(order) / (order.split || 1)).toFixed(2), pts = pointsFor(order, order.split || 1);
   state.spend[quarter()] = +(quarterSpend() + mine).toFixed(2); save();
   earn(pts, 'purchase', true);
   const after = level(), up = after.id !== before.id ? after.id : null;
