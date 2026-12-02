@@ -1,5 +1,5 @@
 # Go For It: final delivery
-Status on 1 December 2026. All five phases and version 2 (Christmas and new experiences) are built and online. Version 2 and its test links are described in the README. The checks still open are listed in section 2.
+Status on 2 December 2026. All five phases and version 2 (Christmas and new experiences) are built and online, with the version 2 fixes of 2 December (section 2). Version 2 and its test links are described in the README. The checks still open are listed in section 2.
 
 ## 1. Public URL and QR code
 - **Site:** https://lorenzogamberini.github.io/go-for-it/
@@ -15,15 +15,24 @@ Status on 1 December 2026. All five phases and version 2 (Christmas and new expe
 | Entrance and atrium | Arrival selector with 8 sources and real UTM parameters, glass roof that follows Warsaw time, live weather (Open-Meteo), Night Mode after 22:00 with Night Deals, weather window, seasonal calendar, map with "You are here", animated elevator |
 | Floors and shops | 5 floors, 29 open spaces, 10 "Coming soon" windows with a waitlist, 182 products, 10 bookable services |
 | Sport & Street | 3D sneaker customizer, limited drop with countdown, 5-question athlete quiz, gym bookings, 10,000 steps challenge, haircut menu and bookings |
-| Fashion & Beauty | 3D mannequins for women and men, fitting room, size advisor, couple runway, rule-based AI Stylist, Outfit Battle, second-hand listings, make-up mirror and nail bar on the webcam, routine builder, scent by mood, 3D engraved jewellery, make-up artist bookings |
+| Fashion & Beauty | Smooth 3D shop-window mannequins for women and men (face, hands and feet modelled, clothes always on top of the skin), fitting room, drag a piece onto the mannequin or into the take-off basket, which stays on screen while dragging, size advisor, couple runway, rule-based AI Stylist, Outfit Battle, second-hand listings, make-up mirror and nail bar on the webcam, routine builder, scent by mood, 3D engraved jewellery, make-up artist bookings |
 | Home, Tech & Culture | 3D room planner, balcony planner and maintenance booking, comparison of up to 3 products with a 3D view, listening booth and playlist, first pages and book club, claw machine, 2 minigames |
 | Food & Entertainment | Burger tower and ice cream tower with physics, pizza to stretch, top and bake, bubble tea, wraps with a spice thermometer, latte art, cinema seats with Movie + Dinner, live shopping, photobooth |
 | Arrival & Services | Station and parking information, delivery choice and order tracking, pharmacy, daily Lucky Wheel |
 | Across the mall | Music synthesised for each shop with crossfade and mute, search, Info Point, wishlist, price drop alerts, cross-selling, Vibe check, welcome back points, demo friends, group bag, split payment |
-| Loyalty and referral | Points, Bronze / Silver / Gold (Gold at €375 per quarter), Mall Passport, personal link, "Give €15, get €15", pending points that pay out only on conversion |
+| Loyalty and referral | Points, Bronze / Silver / Gold (Gold at €375 per quarter); gift cards earn points and level spend when their balance is spent, not when they are bought, Mall Passport, personal link, "Give €15, get €15", pending points that pay out only on conversion |
 | Bag and checkout | Free delivery bar, coupons, credit, 3 delivery options, Card / BLIK / Digital wallet / Pay in 3 (all simulated, no card fields), confirmation page, exit survey |
 | Measurement | One `track()` function, 104 events in 5 AARRR stages, `dataLayer`, PM Mode (badges, event log, filters, live KPIs against the 45% and 0.3 targets, JSON export), A/B test with z-test, channel table, simulator for 100 or 1,000 visitors, optional GA4 and Clarity behind a cookie banner |
-| Quality | 0 automated accessibility findings (axe-core, rules up to WCAG 2.2 AA) on the pages and windows tested, keyboard paths, reduced motion, fallbacks for 3D, webcam, weather, storage and CDN, "Reset demo" in PM Mode |
+| Quality | 0 automated accessibility findings (axe-core, rules up to WCAG 2.2 AA) on all 36 pages; every button pressed on all 36 pages on desktop by day (1,020) and on an emulated phone at night (1,193) with 0 errors; no side scrolling at 320, 375 and 768 px; keyboard paths, reduced motion, fallbacks for 3D, webcam, weather, storage and CDN, "Reset demo" in PM Mode |
+
+### Fixed on 2 December (version 2)
+| Problem | Fix |
+|---|---|
+| Elevator doors were green, rounded and half the screen high; the Advent calendar doors were stacked on top of each other | The two door styles had the same class name. Each is now limited to its own component (`css/mall.css`, `css/xmas.css`). Two more shared names (Secret Santa pairs, the live-shopping host's blink) were separated too |
+| Buying a gift card gave points, and spending it gave them again | Gift card lines no longer count for points or level spend; the purchase made with the balance does (`js/loyalty.js`). The checkout says so |
+| Bare mannequins showed dark lines at the joints, patchy shadows and a bust made of two spheres | The surfaces were drawn inside out. They now face outwards; body, bust, face, hands and feet were remodelled and stay inside the clothes (`js/3d/mannequin.js`) |
+| Taking a piece off by dragging: the rack could be off screen | A take-off basket under the mannequin, fixed to the top or bottom of the screen while dragging when its place is out of view. Tapping the name still works and is now tracked (`js/ui/outfit.js`) |
+| Small | One highlighted colour swatch in Thread, unused imports removed, the Map button keeps its name on narrow screens, no side scrolling at 320 px |
 
 ### Simplified, and why
 | Feature | What is different | Why |
@@ -40,7 +49,7 @@ Status on 1 December 2026. All five phases and version 2 (Christmas and new expe
 | GA4 and Microsoft Clarity | Code is ready, IDs are empty in `js/config.js` | Needs your own free accounts (steps in the README) |
 
 ### Not verified
-- A real phone, Safari and Firefox. The phone layout was tested only in an emulated phone window.
+- A real phone, Safari and Firefox. The phone layout was tested only in an emulated phone window; drags were tested with a mouse, not with a real finger.
 - Music by ear, make-up on a real face, the system share sheet.
 - GA4 and Clarity with real IDs.
 - `scripts/generate-tracking-plan.mjs` under Node (Node is not installed on this Mac).
@@ -68,10 +77,10 @@ Status on 1 December 2026. All five phases and version 2 (Christmas and new expe
 | 1:20 | Scroll the KPIs to **A/B test** and **Channels** | "Which variant completes more checkouts, and which channel is worth paying for." |
 
 **Good to know**
-- Simulated numbers change at each run. In rehearsal, 100 visitors gave 65% checkout completion and K = 0.09. A red K is normal with the current `SIM` settings: present it as the next growth problem.
-- With 100 visitors the A/B test usually says it needs more checkouts. Press **x1000** (about 4 seconds) to get a z value. It may still not be significant: in rehearsal +19%, z = 1.49.
+- Simulated numbers change at each run. In the rehearsal of 2 December on the live site, 100 visitors gave 43% checkout completion and K = 0.15; after x1000, 58% and K = 0.12. A red K is normal with the current `SIM` settings: present it as the next growth problem.
+- With 100 visitors the A/B test usually says it needs more checkouts. Press **x1000** (about 4 seconds) to get a z value. It may still not be significant: in the 2 December rehearsal +19%, z = 1.86, not significant at 95%.
 - The Black Friday campaign name in the link is only a label; in December the atrium shows the winter market.
-- Every step was run in this order by script with no errors. The timings are a guide for a person, so rehearse once.
+- On 2 December every step was run again in this order on the live site, with version 2 and the Christmas theme on. **Order it** appears once the burger has settled, about two seconds after the top bun. The timings are a guide for a person, so rehearse once.
 - If the Wi-Fi is slow, open Mega Stack and Sole Club once before the talk: their libraries load on first entry.
 
 ## 4. Where to edit products, prices, shops and thresholds
