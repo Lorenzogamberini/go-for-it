@@ -3,7 +3,7 @@ import { h, openLayerEl, closeLayer, money, toast } from './dom.js';
 import { art } from './art.js';
 import { state, save, subscribe } from '../state.js';
 import { track } from '../tracking.js';
-import { COUPONS, FRIENDS } from '../data.js';
+import { FRIENDS } from '../data.js';
 import { totals, gaCart, removeLine, addOne, shopName, couponAllowed, couponInfo, saving, needsShipping, threshold, communityFree, DIGITAL } from '../cart.js';
 import { giftTimer } from './gift.js';
 import { wrapBox, redeemBox } from './giftcards.js';

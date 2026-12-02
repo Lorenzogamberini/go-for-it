@@ -36,7 +36,7 @@ function passportBox() {
 }
 const icon = (d, label, ev, fn, cls = '') => h('button.iconbtn' + cls, { 'aria-label': label, title: label, ev, onclick: fn }, h('span.navico', { html: `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${d}" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>` }));
 const bag = () => h('button.navbtn.bag', { ev: 'view_cart', 'aria-label': 'Open your bag', onclick: openCart }, h('span.navico', { html: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 8h14l1 13H4zM8 8a4 4 0 018 0" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg>' }), h('span.navlabel', 'Bag'), h('span.count', { hidden: true }));
-const mapBtn = () => h('button.navbtn', { ev: 'floor_change', onclick: openMap }, h('span.navico', { html: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6l6-2 6 2 6-2v14l-6 2-6-2-6 2zM9 4v14M15 6v14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg>' }), h('span.navlabel', 'Map'));
+const mapBtn = () => h('button.navbtn', { ev: 'floor_change', 'aria-label': 'Map', onclick: openMap }, h('span.navico', { html: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6l6-2 6 2 6-2v14l-6 2-6-2-6 2zM9 4v14M15 6v14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg>' }), h('span.navlabel', 'Map'));
 
 export function header() {
   const music = icon('M9 18V6l11-2v12M9 18a3 3 0 11-6 0 3 3 0 016 0zM20 16a3 3 0 11-6 0 3 3 0 016 0z', 'Music', 'music_toggle', toggleMute, '.music');

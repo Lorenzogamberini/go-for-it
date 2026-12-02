@@ -1,6 +1,6 @@
 // Claw machine, paid with points (one free try a day)
 import { h, toast } from './dom.js';
-import { CLAW, RULES, COUPONS } from '../data.js';
+import { CLAW, COUPONS } from '../data.js';
 import { state, save, oncePerDay } from '../state.js';
 import { track } from '../tracking.js';
 import { earn, winCoupon } from '../loyalty.js';

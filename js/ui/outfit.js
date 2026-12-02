@@ -40,7 +40,7 @@ export function dressingRoom(suggest) {
   const look = () => state.looks[g];                              // part -> { id, color, size }
   const worn = () => PARTS.map(([k]) => [k, look()[k]]).filter(x => x[1]).map(([k, w]) => [k, find(w.id), w]).filter(x => x[1]);
   const items = () => worn().map(x => x[1]);
-  const flat = h('div.flatSlots'), rack = h('div.rack'), info = h('div.stack'), tabs = h('div.row'), top = h('div.row'), on = h('div.row.wornRow'), tools = h('div.row');
+  const flat = h('div.flatSlots'), rack = h('div.rack'), info = h('div.stack'), tabs = h('div.row'), top = h('div.row'), on = h('div.row.wornRow'), bin = h('p.takeOff', h('span', { 'aria-hidden': 'true' }, '🧺'), ' Drop here to take off'), tools = h('div.row');
   const ease = w => WEAR.indexOf(w?.size || FITTING.avatar) - WEAR.indexOf(FITTING.avatar);
   const put = (k, w) => { const p = find(w.id); if (p) doll?.wear(k, p, ease(w), w.color || null, p.map || null); };
   function makeDoll() {
@@ -59,7 +59,7 @@ export function dressingRoom(suggest) {
   const total = () => +(items().reduce((a, p) => a + p.price, 0) * (items().length >= 4 ? 1 - STYLIST.bundleDiscountPct / 100 : 1)).toFixed(2);
   function wear(p, color, quiet) {
     const k = partOf(p), L = look();
-    if (L[k]?.id === p.id && !color && !quiet) return takeOff(k);
+    if (L[k]?.id === p.id && !color && !quiet) return takeOff(k, 'rack');
     if (k === 'dress') ['top', 'bottom'].forEach(x => { delete L[x]; doll?.drop(x); });
     if (['top', 'bottom'].includes(k) && L.dress) { delete L.dress; doll?.drop('dress'); }
     L[k] = { id: p.id, color: color || L[k]?.id === p.id && L[k].color || null, size: p.sizes?.includes('M') ? rec || L[k]?.size || FITTING.avatar : null };
@@ -68,7 +68,7 @@ export function dressingRoom(suggest) {
     draw();
     if (items().length >= 4 && !rewarded) { rewarded = true; track('outfit_created', { method: 'mannequin', gender: g, value: total(), total_value: total(), currency: RULES.currency, items: items().map(x => x.id).join(',') }); if (oncePerDay('mannequin')) earn(RULES.points.build, 'outfit_created'); toast('A complete outfit', '🪞'); }
   }
-  function takeOff(k) { delete look()[k]; save(); doll?.drop(k); st.redraw(); draw(); }
+  function takeOff(k, how) { if (how && look()[k]) track('experience_interact', { feature: 'mannequin_3d', action: 'take_off', method: how, item_id: look()[k].id }); delete look()[k]; save(); doll?.drop(k); st.redraw(); draw(); }
   function dressAll(list, source) { const L = look(); Object.keys(L).forEach(k => { delete L[k]; doll?.drop(k); }); list.forEach(p => wear(p, null, true)); track('outfit_created', { method: source, gender: g, value: total(), total_value: total(), currency: RULES.currency, items: list.map(p => p.id).join(',') }); el.querySelector('.maker').scrollIntoView({ block: 'nearest' }); }
   const pickGender = x => { if (g === x) return; g = x; state.mannequin = x; save(); rewarded = false; track('mannequin_select', { gender: x === 'w' ? 'women' : 'men' }); if (!list(tab).length) tab = 'top'; makeDoll(); draw(); onGender.forEach(f => f(g)); };
   const onGender = new Set(), list = k => [...(k === 'top' && state.sweater ? [sweaterProduct()] : []), ...wardrobe(g).filter(p => partOf(p) === k)];
@@ -79,9 +79,9 @@ export function dressingRoom(suggest) {
     rack.replaceChildren(...list(tab).map(p => draggable(h('button.hanger', { ev: 'try_on', 'aria-pressed': String(look()[tab]?.id === p.id), onclick: () => wear(p) }, h('span', { html: art(p.art, p.colors) }), h('b', p.name), h('small', money(p.price))), { ghost: art(p.art, p.colors), target: () => st.el, onDrop: () => { if (look()[partOf(p)]?.id !== p.id) wear(p); } })));
     flat.replaceChildren(...PARTS.slice(0, 6).map(([k, l]) => { const w = look()[k], p = w && find(w.id); return h('div.flatSlot', p ? h('span', { html: art(p.art, [w.color || p.colors[0], ...p.colors.slice(1)], p.name) }) : h('span.muted', l)); }));
     const all = worn(), w = look()[tab], p = w && find(w.id);
-    on.replaceChildren(...(all.length ? [h('small.muted', 'Drag back to the rack, or press, to take off:'), ...all.map(([k, q]) => draggable(h('button.chip.mini', { 'aria-label': `Take off ${q.name}`, onclick: () => takeOff(k) }, q.name, ' ✕'), { ghost: art(q.art, q.colors), target: () => rack, onDrop: () => takeOff(k) }))] : []));
+    on.replaceChildren(...(all.length ? [h('small.muted', 'Press a name to take it off, or drag it to the basket:'), ...all.map(([k, q]) => draggable(h('button.chip.mini', { ev: 'experience_interact', 'aria-label': `Take off ${q.name}`, onclick: () => takeOff(k, 'tap') }, q.name, ' ✕'), { ghost: art(q.art, q.colors), target: () => [bin, rack], onStart: (x, y) => { const r = bin.getBoundingClientRect(); bin.classList.toggle('float', r.top < 130 || r.bottom > innerHeight - 110); bin.classList.toggle('up', y > innerHeight * 0.66); }, onDrop: () => takeOff(k, 'drag') }))] : [])); bin.hidden = !all.length;
     info.replaceChildren(
-      p ? h('div.fit', h('b', p.name), h('div.row', h('small', 'Colour'), [p.colors[0], ...HUES].map((c, i) => h('button.swatch', { 'aria-label': i ? `Colour ${i}` : 'Original colour', 'aria-pressed': String((w.color || p.colors[0]) === c), style: { background: c }, onclick: () => wear(p, c) }))),
+      p ? h('div.fit', h('b', p.name), h('div.row', h('small', 'Colour'), [p.colors[0], ...HUES.filter(c => c.toLowerCase() !== p.colors[0].toLowerCase())].map((c, i) => h('button.swatch', { 'aria-label': i ? `Colour ${i}` : 'Original colour', 'aria-pressed': String((w.color || p.colors[0]) === c), style: { background: c }, onclick: () => wear(p, c) }))),
         p.sizes?.includes('M') && h('div.row', h('small', 'Size'), WEAR.map(s => h('button.chip.mini', { ev: 'select_size', 'aria-pressed': String(w.size === s), onclick: () => { w.size = s; save(); put(tab, w); track('select_size', { size: s, recommended: rec || 'none', item_id: p.id }); draw(); } }, s, rec === s ? ' ★' : ''))), p.sizes?.includes('M') && h('p.muted.small', `${FITTING.note[ease(w)]} on this mannequin.`), p.fabric && h('p.muted.small', `Fabric: ${p.fabric}.`)) : '',
       advisor(),
       h('p', all.length ? items().map(x => x.name).join(' + ') : 'Drag a piece onto the mannequin, or tap it.'),
@@ -102,7 +102,7 @@ export function dressingRoom(suggest) {
   }
   let advOpen = false;
   const battle = outfitBattle(suggest, () => g);
-  const el = h('section', h('h2', 'Dressing room'), top, h('div.maker', h('div.stack', st.el, tools, on), h('div.stack', tabs, rack, info)), battle.el);
+  const el = h('section', h('h2', 'Dressing room'), top, h('div.maker', h('div.stack', st.el, h('div.worn', on, h('div.takeBox', bin)), tools), h('div.stack', tabs, rack, info)), battle.el);
   draw();
   el.stop = () => { st.stop(); battle.stop(); };
   el.dressAll = dressAll; el.gender = () => g; el.onGender = f => onGender.add(f);

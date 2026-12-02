@@ -1,5 +1,4 @@
 // One pop-up at a time. Recovery > Santa > everything else, at least 20 seconds apart, never over a bag, a window or the checkout.
-import { $ } from './dom.js';
 import { context } from '../tracking.js';
 const GAP = 20000;
 let queue = [], open = null, last = 0, started = false;

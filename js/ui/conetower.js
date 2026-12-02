@@ -4,13 +4,13 @@ import { CONE_TOWER as C, RULES } from '../data.js';
 import { state, save, oncePerDay } from '../state.js';
 import { track } from '../tracking.js';
 import { festive } from '../context.js';
-import { earn, winCoupon, recordShare } from '../loyalty.js';
+import { earn, recordShare } from '../loyalty.js';
 import { addLine, grantCoupon } from '../cart.js';
 import { loadMatter } from '../3d/lib.js';
 import { sfx } from '../audio.js';
 import { copyText } from './dom.js';
 import { frameCanvas, openPoster } from './poster.js';
-import { pack, unpack, shareUrl } from '../xmas/letter.js';
+import { unpack, shareUrl } from '../xmas/letter.js';
 
 const W = 420, H = 540, R = 42, STEP = 50, RIM = 438, CX = W / 2;
 export const judge = off => { const a = Math.abs(off) / (R * 2); return a <= C.perfect ? 'perfect' : a <= C.good ? 'good' : 'miss'; };
