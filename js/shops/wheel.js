@@ -1,4 +1,4 @@
-import { h, toast, reduced } from '../ui/dom.js';
+import { h, reduced } from '../ui/dom.js';
 import { WHEEL } from '../data.js';
 import { state, save, oncePerDay } from '../state.js';
 import { track } from '../tracking.js';
