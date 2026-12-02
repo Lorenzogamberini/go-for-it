@@ -1,5 +1,5 @@
 // Snowball fight: 60 seconds, snowballs with a real arc, moving targets and snowmen
-import { h, openLayerEl, toast, reduced } from '../ui/dom.js';
+import { h, openLayerEl, reduced } from '../ui/dom.js';
 import { SNOWBALL as S } from '../data.js';
 import { state, save, oncePerDay } from '../state.js';
 import { track } from '../tracking.js';

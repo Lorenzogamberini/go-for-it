@@ -1,7 +1,7 @@
 // The seasonal look: bar under the header, snow, lights, logo hat, small surprises. Everything goes away outside the dates of the theme.
 import { h, $, reduced } from '../ui/dom.js';
 import { state, save } from '../state.js';
-import { track, sessionData, setSession, context } from '../tracking.js';
+import { track, sessionData, setSession } from '../tracking.js';
 import { theme, adventDay } from '../context.js';
 import { snow, sparkles } from './effects.js';
 import { giftBadge, startGiftClock } from '../ui/gift.js';

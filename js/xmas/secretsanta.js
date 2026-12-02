@@ -23,7 +23,7 @@ export function openSecretSanta() {
     body.replaceChildren(h('div.hatBox', { 'aria-hidden': 'true' }, h('span.hatBig', '🎩'), names.slice(0, 8).map((n, i) => h('i.slip', { style: { '--i': i } }, '✉️'))), h('p.center', { role: 'status' }, 'Shuffling the names…'));
     setTimeout(() => {
       track('secret_santa_draw', { group_size: names.length, budget });
-      body.replaceChildren(h('p', 'Done. Send each person their own link: it only shows their match.'), h('ul.plain.pairs', pairs.map(([me, to]) => { const url = shareUrl('ss', { g, me, to, b: budget, d: date.value }); return h('li', h('b.grow', me), h('button.chip.mini', { ev: 'share', onclick: async () => { toast(await copyText(url) ? `Link for ${me} copied` : 'Copy is blocked here', '🔗'); recordShare('copy_link', 'secret_santa'); } }, 'Copy link'), h('button.chip.mini', { onclick: () => viewMatch({ g, me, to, b: budget, d: date.value }) }, 'Open as ' + me)); })), h('button.linkbtn', { onclick: draw }, 'Draw again'));
+      body.replaceChildren(h('p', 'Done. Send each person their own link: it only shows their match.'), h('ul.plain.ssPairs', pairs.map(([me, to]) => { const url = shareUrl('ss', { g, me, to, b: budget, d: date.value }); return h('li', h('b.grow', me), h('button.chip.mini', { ev: 'share', onclick: async () => { toast(await copyText(url) ? `Link for ${me} copied` : 'Copy is blocked here', '🔗'); recordShare('copy_link', 'secret_santa'); } }, 'Copy link'), h('button.chip.mini', { onclick: () => viewMatch({ g, me, to, b: budget, d: date.value }) }, 'Open as ' + me)); })), h('button.linkbtn', { onclick: draw }, 'Draw again'));
       body.querySelector('button')?.focus({ preventScroll: true });
     }, reduced() ? 50 : 2300);
   }

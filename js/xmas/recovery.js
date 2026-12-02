@@ -1,5 +1,5 @@
 // Abandoned bag: noticed when the visitor comes back, with a small incentive and a preview of the e-mail
-import { h, money, openLayerEl, closeLayer, toast } from '../ui/dom.js';
+import { h, money, openLayerEl, closeLayer } from '../ui/dom.js';
 import { art } from '../ui/art.js';
 import { state, save } from '../state.js';
 import { track } from '../tracking.js';

@@ -6,7 +6,7 @@ import { festive, warsawNow, warsawTime } from '../context.js';
 import { SANTA, MARGIN } from '../data.js';
 import { grantCoupon, dropCoupon } from '../cart.js';
 import { requestPopup, inCheckout } from '../ui/popups.js';
-import { conditions, clockText } from '../ui/gift.js';
+import { conditions } from '../ui/gift.js';
 import { takeScreen, freeScreen } from './effects.js';
 import { sfx } from '../audio.js';
 
