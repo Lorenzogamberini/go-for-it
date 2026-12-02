@@ -29,7 +29,7 @@ Status on 2 December 2026. All five phases and version 2 (Christmas and new expe
 | Problem | Fix |
 |---|---|
 | Elevator doors were green, rounded and half the screen high; the Advent calendar doors were stacked on top of each other | The two door styles had the same class name. Each is now limited to its own component (`css/mall.css`, `css/xmas.css`). Two more shared names (Secret Santa pairs, the live-shopping host's blink) were separated too |
-| Buying a gift card gave points, and spending it gave them again | Gift card lines no longer count for points or level spend; the purchase made with the balance does (`js/loyalty.js`). The checkout says so |
+| Buying a gift card gave points, and spending it gave them again; revenue counted it twice too | Gift card lines no longer count for points, level spend or revenue: `purchase.value` leaves them out and reports them as `gift_cards_sold`; the purchase made with the balance counts (`js/loyalty.js`, `js/cart.js`). The checkout says so |
 | Bare mannequins showed dark lines at the joints, patchy shadows and a bust made of two spheres | The surfaces were drawn inside out. They now face outwards; body, bust, face, hands and feet were remodelled and stay inside the clothes (`js/3d/mannequin.js`) |
 | Taking a piece off by dragging: the rack could be off screen | A take-off basket under the mannequin, fixed to the top or bottom of the screen while dragging when its place is out of view. Tapping the name still works and is now tracked (`js/ui/outfit.js`) |
 | Small | One highlighted colour swatch in Thread, unused imports removed, the Map button keeps its name on narrow screens, no side scrolling at 320 px |

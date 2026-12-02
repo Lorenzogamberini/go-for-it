@@ -66,7 +66,7 @@ book_service,Revenue,Booking calendar,"service_id, date, time, value",Service re
 begin_checkout,Revenue,Checkout button,"currency, value, items",Checkout completion rate
 add_shipping_info,Revenue,Checkout,"shipping_tier, value",Delivery friction
 add_payment_info,Revenue,Checkout,"payment_type, value",Payment mix
-purchase,Revenue,Complete Purchase,"transaction_id, value, currency, items, payment_type",Revenue and AOV
+purchase,Revenue,Complete Purchase,"transaction_id, value (without gift cards), currency, items, payment_type, gift_cards_sold",Revenue and AOV
 exit_survey_submit,Revenue,Exit survey,reason,Abandonment reasons
 advent_open,Retention,Advent calendar,"day, reward_type",Daily return
 advent_streak,Retention,Advent calendar,days,Habit strength
