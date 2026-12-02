@@ -8,11 +8,12 @@ function smoothRings(rings, rows) {
   for (let i = 0; i <= rows; i++) { const u = i / rows * n, k = Math.min(n - 1, Math.floor(u)), t = u - k, r = j => rings[Math.max(0, Math.min(n, j))]; out.push([0, 1, 2, 3].map(c => cr(r(k - 1)[c] ?? 0, r(k)[c] ?? 0, r(k + 1)[c] ?? 0, r(k + 2)[c] ?? 0, t))); }
   return out;
 }
-export function ringMesh(T, rings, mat, { rows = 30, seg = 40, pow = 2.3, ripple = null, cap = true, uv = [4, 6] } = {}) {
-  const R = smoothRings(rings, rows), pos = [], uvs = [], idx = [];
+export function ringMesh(T, rings, mat, { rows = 30, seg = 40, pow = 2.3, ripple = null, cap = true, uv = [4, 6], shape = null } = {}) {
+  const R = smoothRings(rings, rows), pos = [], uvs = [], idx = [], up = rings.at(-1)[0] > rings[0][0], tri = (a, b, c) => up ? idx.push(a, b, c) : idx.push(a, c, b);   // faces always look outwards
   R.forEach(([y, w, d, z], i) => { for (let j = 0; j <= seg; j++) { const a = j / seg * Math.PI * 2, c = Math.cos(a), s = Math.sin(a), k = ripple ? 1 + ripple(i / rows, a) : 1; pos.push(Math.sign(c) * Math.pow(Math.abs(c), 2 / pow) * Math.max(0.005, w) * k, y, Math.sign(s) * Math.pow(Math.abs(s), 2 / pow) * Math.max(0.005, d) * k + z); uvs.push(j / seg * uv[0], i / rows * uv[1]); } });
-  for (let i = 0; i < rows; i++) for (let j = 0; j < seg; j++) { const a = i * (seg + 1) + j, b = a + seg + 1; idx.push(a, a + 1, b, b, a + 1, b + 1); }
-  if (cap) for (const [row, flip] of [[0, true], [rows, false]]) { const c = pos.length / 3, [y, , , z] = R[row]; pos.push(0, y, z); uvs.push(0.5, 0.5); for (let j = 0; j < seg; j++) { const a = row * (seg + 1) + j; flip ? idx.push(c, a + 1, a) : idx.push(c, a, a + 1); } }
+  for (let i = 0; i < rows; i++) for (let j = 0; j < seg; j++) { const a = i * (seg + 1) + j, b = a + seg + 1; tri(a, b, a + 1); tri(b, b + 1, a + 1); }
+  if (cap) for (const [row, flip] of [[0, true], [rows, false]]) { const c = pos.length / 3, [y, , , z] = R[row]; pos.push(0, y, z); uvs.push(0.5, 0.5); for (let j = 0; j < seg; j++) { const a = row * (seg + 1) + j; flip ? tri(c, a, a + 1) : tri(c, a + 1, a); } }
+  if (shape) for (let i = 0; i < pos.length; i += 3) pos[i + 2] += shape(pos[i], pos[i + 1], pos[i + 2]);
   const g = new T.BufferGeometry(); g.setAttribute('position', new T.Float32BufferAttribute(pos, 3)); g.setAttribute('uv', new T.Float32BufferAttribute(uvs, 2)); g.setIndex(idx); g.computeVertexNormals();
   const N = g.attributes.normal; for (let i = 0; i <= rows; i++) { const a = i * (seg + 1), b = a + seg, x = N.getX(a) + N.getX(b), y = N.getY(a) + N.getY(b), z = N.getZ(a) + N.getZ(b), l = Math.hypot(x, y, z) || 1; N.setXYZ(a, x / l, y / l, z / l); N.setXYZ(b, x / l, y / l, z / l); }   // hide the seam
   const m = new T.Mesh(g, mat); m.castShadow = m.receiveShadow = true; m.userData.grid = { rows, seg }; return m;
@@ -42,43 +43,68 @@ export function fabric(T, kind, color, map = null) {
 
 // ---------- bodies ----------
 const BODY = {
-  w: { torso: [[-0.08,.13,.12,0],[0.0,.33,.23,-.02],[0.14,.385,.27,-.03],[0.3,.365,.245,-.02],[0.46,.295,.2,0],[0.6,.262,.183,.005],[0.76,.285,.195,.01],[0.92,.318,.232,.035],[1.05,.33,.262,.055],[1.17,.33,.228,.025],[1.3,.338,.182,0],[1.41,.315,.155,-.012],[1.49,.19,.125,-.015],[1.56,.105,.1,-.01],[1.74,.092,.092,0]], sx: 0.355, sy: 1.37, arm: 0.088, leg: 0.178, knee: 0.112, hip: 0.18, head: 0.94 },
-  m: { torso: [[-0.08,.13,.12,0],[0.0,.325,.225,-.005],[0.14,.345,.24,-.01],[0.32,.34,.228,0],[0.5,.328,.218,.005],[0.68,.345,.226,.01],[0.86,.385,.246,.018],[1.04,.425,.268,.03],[1.2,.445,.25,.015],[1.34,.44,.21,0],[1.45,.375,.172,-.012],[1.53,.215,.14,-.015],[1.6,.128,.12,-.01],[1.76,.112,.112,0]], sx: 0.465, sy: 1.4, arm: 0.108, leg: 0.185, knee: 0.122, hip: 0.185, head: 1 },
+  w: { torso: [[-0.08,.13,.12,0],[0.0,.33,.23,-.02],[0.14,.385,.27,-.03],[0.3,.365,.245,-.02],[0.46,.295,.2,0],[0.6,.262,.183,.005],[0.76,.285,.195,.01],[0.92,.318,.232,.035],[1.05,.33,.262,.055],[1.17,.33,.228,.025],[1.3,.338,.182,0],[1.41,.315,.155,-.012],[1.49,.19,.125,-.015],[1.56,.105,.1,-.01],[1.74,.092,.092,0]], sx: 0.338, sy: 1.37, arm: 0.088, leg: 0.178, knee: 0.112, hip: 0.18, head: 0.94, neck: 0.09 },
+  m: { torso: [[-0.08,.13,.12,0],[0.0,.325,.225,-.005],[0.14,.345,.24,-.01],[0.32,.34,.228,0],[0.5,.328,.218,.005],[0.68,.345,.226,.01],[0.86,.385,.246,.018],[1.04,.425,.268,.03],[1.2,.445,.25,.015],[1.34,.44,.21,0],[1.45,.375,.172,-.012],[1.53,.215,.14,-.015],[1.6,.128,.12,-.01],[1.76,.112,.112,0]], sx: 0.436, sy: 1.4, arm: 0.108, leg: 0.185, knee: 0.122, hip: 0.185, head: 1, neck: 0.11 },
 };
+const g1 = (v, w) => Math.exp(-(v * v) / (w * w)), mid = (y, a, b) => { const t = (y - a) / (b - a); return t <= 0 || t >= 1 ? 0 : Math.pow(Math.sin(t * Math.PI), 0.7); };
+const HEAD = [[-0.03,.02,.03,.05],[-0.01,.062,.075,.048],[0.04,.1,.125,.04],[0.12,.139,.17,.026],[0.23,.17,.198,.01],[0.33,.18,.205,-.002],[0.42,.174,.198,-.012],[0.5,.132,.152,-.018],[0.545,.068,.082,-.02],[0.562,.006,.008,-.02]];
+// Nose, eyes, lips and chin of a shop-window head, as soft relief
+const face = (x, y) => 0.034 * g1(x, 0.026) * (y > 0.185 ? g1(y - 0.185, 0.085) : g1(y - 0.185, 0.022)) - 0.02 * g1(Math.abs(x) - 0.068, 0.038) * g1(y - 0.283, 0.036) + 0.009 * g1(x, 0.042) * (g1(y - 0.126, 0.012) + g1(y - 0.102, 0.013)) + 0.012 * g1(x, 0.05) * g1(y - 0.04, 0.03);
 const UP = 0.62, LOW = 0.56, TH = 0.8, SH = 0.78;
 export function mannequin2(T, { gender = 'w', girth = 1, tall = 1, finish = 'white' } = {}) {
   const B = BODY[gender], mat = new T.MeshPhysicalMaterial({ color: finish === 'wood' ? '#cfa674' : '#ece7df', roughness: finish === 'wood' ? 0.6 : 0.5, clearcoat: 0.25, clearcoatRoughness: 0.5 }), G = () => new T.Group();
   const root = G(), pelvis = G(), chest = G(), head = G(), j = { pelvis, chest, head, shoulder: [], elbow: [], hip: [], knee: [], wrist: [] };
   root.add(pelvis); pelvis.add(chest); root.scale.set(1, tall, 1);
   const wide = rings => rings.map(([y, w, d, z]) => [y, w * girth, d * girth, z]);
-  const torso = wide(B.torso); chest.add(ringMesh(T, torso, mat, { rows: 54, seg: 48 }));
-  if (gender === 'w') for (const s of [1, -1]) chest.add(ball(T, 0.125 * girth, mat, [0.135 * s * girth, 1.06, 0.2 * girth], [1, 1, 0.75]));
+  // The skin stays inside the rings the clothes are cut on, so every garment still fits
+  const torso = wide(B.torso), skin = [[-0.15, 0.03, 0.04, 0], [-0.08, 0.16, 0.14, -0.005], ...torso.slice(1, -1).map(([y, w, d, z]) => [y, w * (y < 0.1 ? 0.93 : y < 0.2 ? 0.945 : y < 0.35 ? 0.975 : 1), y < 0.1 ? d * 0.88 : y < 0.2 ? d * 0.97 : d, z]), [1.76, B.neck * 0.98, B.neck, 0], [1.86, B.neck * 0.86, B.neck * 0.88, 0]];
+  chest.add(ringMesh(T, skin, mat, { rows: 90, seg: 72, shape: (x, y, z) => body(x / girth, y, z) }));
   head.position.set(0, 1.74, 0); chest.add(head); const hs = B.head;
-  head.add(ringMesh(T, [[-0.1,.06,.06,0],[0.0,.092,.094,0],[0.06,.112,.13,.03],[0.14,.15,.18,.02],[0.28,.18,.205,0],[0.42,.175,.2,-.01],[0.52,.12,.14,-.015],[0.56,.02,.03,-.015]].map(r => r.map((v, i) => i ? v * hs : v)), mat, { pow: 2, rows: 34 }), ball(T, 0.03, mat, [0, 0.21, 0.2 * hs], [0.8, 1.5, 1]));
+  head.add(ringMesh(T, HEAD.map(r => r.map((v, i) => i ? v * hs : v)), mat, { pow: 2, rows: 72, seg: 96, shape: (x, y, z) => z > 0 ? face(x / hs, y) : 0 }));
+  for (const s of [1, -1]) head.add(ball(T, 0.045, mat, [0.17 * hs * s, 0.24, -0.015], [0.4, 1, 0.65]));
+  const limbs = { arm: [], leg: [] };
+  function body(x, y, z) {
+    const q = Math.abs(x);
+    if (z < 0) return 0.022 * g1(x, 0.05) * mid(y, 0.35, 1.36) + 0.035 * g1(x, 0.03) * g1(y - 0.04, 0.11);                                  // spine
+    if (gender === 'w') return -z * 0.2 * (1 - Math.min(1, 1.12 * g1(q - 0.15, 0.13) * g1(y - 1.06, 0.17))) * g1(y - 1.065, 0.22) - 0.008 * g1(x, 0.03) * mid(y, 0.5, 0.9);
+    return -z * 0.14 * (1 - Math.min(1, 1.15 * g1(q - 0.17, 0.14) * g1(y - 1.13, 0.13))) * g1(y - 1.1, 0.21) - 0.012 * g1(x, 0.028) * mid(y, 0.42, 0.95);
+  }
   for (const s of [1, -1]) {
     const sh = G(), el = G(), wr = G(), hp = G(), kn = G();
     sh.position.set(B.sx * girth * s, B.sy, -0.01); chest.add(sh); el.position.y = -UP; sh.add(el); wr.position.y = -LOW; el.add(wr);
-    const a = B.arm * (0.6 + 0.4 * girth);
-    sh.add(ball(T, a * 1.12, mat), ringMesh(T, [[0.02,a*1.02,a*1.02,0],[-0.2,a*1.06,a*1.06,0],[-0.45,a*.88,a*.88,0],[-UP,a*.78,a*.78,0]], mat, { pow: 2, rows: 16, seg: 24 }));
-    el.add(ball(T, a * 0.8, mat), ringMesh(T, [[0,a*.79,a*.79,0],[-0.14,a*.84,a*.84,0],[-0.36,a*.62,a*.62,0],[-LOW,a*.46,a*.4,0]], mat, { pow: 2, rows: 16, seg: 24 }));
-    wr.add(ringMesh(T, [[0.02,.045,.036,0],[-0.07,.062,.03,0],[-0.16,.064,.028,.004],[-0.26,.05,.022,.012],[-0.31,.016,.012,.016]], mat, { pow: 2.4, rows: 16, seg: 20 }), rope(T, [[-0.05 * s, -0.04, 0.02], [-0.085 * s, -0.12, 0.045], [-0.08 * s, -0.18, 0.05]], 0.018, mat, 12));
+    const a = B.arm * (0.6 + 0.4 * girth), bridge = ball(T, 1, mat, [(B.sx * girth - 0.1) * s, B.sy - 0.012, -0.012], [0.15, 0.072, a * 1.06]);
+    bridge.rotation.z = -0.22 * s; chest.add(bridge);                                                                                        // from the neck to the shoulder
+    const part = (k, o, ...ms) => ms.forEach(m => { o.add(m); limbs[k].push(m); });
+    part('arm', sh, ringMesh(T, [[0.062,.003,.003,0],[0.056,a*.42,a*.45,0],[0.03,a*.85,a*.9,0],[-0.04,a*1.1,a*1.14,0],[-0.14,a*1.1,a*1.13,0],[-0.27,a*1.0,a*1.04,.004],[-0.46,a*.84,a*.86,0],[-UP+.06,a*.79,a*.79,0],[-UP,a*.78,a*.78,0]], mat, { pow: 2, rows: 44, seg: 36, cap: false }));
+    part('arm', el, ball(T, a * 0.785, mat), ringMesh(T, [[0,a*.78,a*.78,0],[-0.05,a*.79,a*.79,0],[-0.16,a*.83,a*.8,0],[-0.36,a*.62,a*.58,0],[-LOW+.06,a*.5,a*.42,0],[-LOW,a*.48,a*.38,0],[-LOW-.04,a*.5,a*.36,0]], mat, { pow: 2, rows: 36, seg: 32, cap: false }));
+    wr.add(ringMesh(T, [[0.03,a*.46,a*.36,0],[-0.03,.047,.031,0],[-0.08,.058,.029,0],[-0.14,.06,.025,.004],[-0.17,.056,.02,.006],[-0.186,.03,.01,.007],[-0.19,.004,.003,.007]], mat, { pow: 2.6, rows: 26, seg: 28, cap: false }));
+    [[-0.042, 0.1, 0.0125], [-0.0145, 0.122, 0.0135], [0.0145, 0.117, 0.0135], [0.0425, 0.094, 0.0125]].forEach(([x, len, r]) => { const f = new T.Mesh(new T.CapsuleGeometry(r, len, 6, 14), mat); f.position.set(x, -0.178 - len / 2, 0.011); f.rotation.x = -0.1; f.rotation.z = x * 1.4; f.castShadow = true; wr.add(f); });
+    wr.add(rope(T, [[-0.04 * s, -0.05, 0.012], [-0.074 * s, -0.11, 0.03], [-0.078 * s, -0.165, 0.036]], 0.0155, mat, 16), ball(T, 0.0155, mat, [-0.078 * s, -0.165, 0.036]));
     hp.position.set(B.hip * girth * s, 0.0, 0); pelvis.add(hp); kn.position.y = -TH; hp.add(kn); const l = B.leg * (0.5 + 0.5 * girth), k = B.knee * (0.7 + 0.3 * girth);
-    hp.add(ringMesh(T, [[0.12,l*.8,l*.85,-.02],[-0.05,l*1.02,l*1.08,0],[-0.3,l*.94,l,0],[-0.6,k*1.12,k*1.16,.01],[-TH,k,k*1.02,.01]], mat, { pow: 2.1, rows: 24, seg: 30 }));
-    kn.add(ringMesh(T, [[0.03,k*.98,k*1.02,.01],[-0.16,k*1.06,k*1.12,-.025],[-0.32,k*.98,k*1.02,-.025],[-0.58,k*.62,k*.66,0],[-SH,k*.56,k*.62,0]], mat, { pow: 2, rows: 24, seg: 28 }));
-    kn.add(ringMesh(T, [[-SH+.06,.07,.08,0],[-SH-.03,.078,.11,.03],[-SH-.085,.085,.2,.1],[-SH-.1,.07,.19,.1]], mat, { pow: 2.4, rows: 14, seg: 26 }));
+    part('leg', hp, ringMesh(T, [[0.22,l*.6,l*.72,-.02],[0.1,l*.97,l*1.0,-.012],[-0.05,l*1.02,l*1.08,0],[-0.3,l*.94,l,0],[-0.6,k*1.12,k*1.16,.008],[-TH+.06,k*1.01,k*1.03,.008],[-TH,k,k*1.02,.006]], mat, { pow: 2.1, rows: 48, seg: 44, cap: false }));
+    part('leg', kn, ball(T, k, mat, [0, 0, 0.004], [1, 1, 1.02]), ringMesh(T, [[0,k,k*1.02,.006],[-0.06,k*.985,k*1.0,.0],[-0.17,k*1.05,k*1.1,-.022],[-0.32,k*.97,k*1.0,-.024],[-0.56,k*.63,k*.67,-.004],[-SH+.02,k*.55,k*.62,0],[-SH-.03,k*.56,k*.66,0]], mat, { pow: 2, rows: 44, seg: 40, cap: false }));
+    kn.add(ringMesh(T, [[-SH+.07,k*.4,k*.45,0],[-SH+.01,k*.57,k*.68,.004],[-SH-.03,.07,.105,.026],[-SH-.065,.08,.165,.075],[-SH-.088,.084,.195,.1],[-SH-.105,.074,.188,.1]], mat, { pow: 2.3, rows: 34, seg: 40 }));
     j.shoulder.push(sh); j.elbow.push(el); j.wrist.push(wr); j.hip.push(hp); j.knee.push(kn);
   }
   // ---------- clothes ----------
-  const worn = {}, flows = []; let pose = 'stand', entering = [];
+  const worn = {}, flows = [], cuts = {}; let pose = 'stand', entering = [], stale = false;
+  // Limbs fully inside a garment are hidden once it is on, so the skin never shows through the cloth
+  const LONG = ['shirt', 'blouse', 'sweater', 'ugly', 'pjtop', 'hoodie', 'blazer', 'bomber', 'coat', 'puffer', 'knitdress'], LEGS = ['straight', 'jeans', 'chino', 'cargo', 'wide', 'leggings', 'pjbottom'];
+  const cover = hide => { const on = Object.keys(worn).map(k => cuts[k]), set = (list, c) => list.forEach(m => { m.visible = c ? m.visible && !hide : true; }); set(limbs.arm, on.some(c => LONG.includes(c))); set(limbs.leg, on.some(c => LEGS.includes(c))); stale = !hide; };
   const grow = (y0, y1, e) => torso.filter(r => r[0] >= y0 && r[0] <= y1).map(([y, w, d, z]) => [y, w + e, d + e, z]);
+  const at = y => { const i = Math.max(1, torso.findIndex(r => r[0] >= y)), [a, b] = [torso[i - 1], torso[i]], t = (y - a[0]) / (b[0] - a[0]); return [1, 2, 3].map(c => lerp(a[c], b[c], t)); };
+  const band = (y0, y1, e, mm) => ringMesh(T, [y0, (y0 + y1) / 2, y1].map(y => { const [w, d, z] = at(y); return [y, w + e, d + e, z]; }), mm, { rows: 4, cap: false });
+  // A flat piece (pocket, placket, zip) laid on the curve of the chest, `e` in front of the skin
+  const patch = (w, hh, cy, e, mm) => { const g = new T.PlaneGeometry(w, hh, 10, 24), A = g.attributes.position; for (let i = 0; i < A.count; i++) { const y = A.getY(i) + cy, [tw, td, tz] = at(y); A.setXYZ(i, A.getX(i), y, (td + e) * Math.pow(1 - Math.pow(Math.min(1, Math.abs(A.getX(i)) / (tw + e)), 2.3), 1 / 2.3) + tz); } g.computeVertexNormals(); const m = new T.Mesh(g, mm); m.castShadow = m.receiveShadow = true; return m; };
   const flow = (mesh, from = 0, strength = 1) => { mesh.userData.base = mesh.geometry.attributes.position.array.slice(); flows.push({ mesh, from, strength, part: null }); return mesh; };
-  const drop = part => { (worn[part] || []).forEach(o => { o.parent?.remove(o); o.traverse?.(m => { m.geometry?.dispose(); m.material?.dispose?.(); }); }); for (let i = flows.length - 1; i >= 0; i--) if (flows[i].part === part) flows.splice(i, 1); delete worn[part]; };
+  const strip = part => { (worn[part] || []).forEach(o => { o.parent?.remove(o); o.traverse?.(m => { m.geometry?.dispose(); m.material?.dispose?.(); }); }); for (let i = flows.length - 1; i >= 0; i--) if (flows[i].part === part) flows.splice(i, 1); delete worn[part]; };
   function wear(part, p, ease = 0, color = null, map = null) {
-    drop(part); if (!p) return;
+    strip(part); if (!p) return cover(false);
     const list = [], put = (joint, ...ms) => ms.forEach(m => { joint.add(m); list.push(m); }), before = flows.length;
-    build(put, p, ease, color, map); worn[part] = list; flows.slice(before).forEach(f => { f.part = part; });
-    list.forEach(m => entering.push({ m, t: 0, y: m.position.y }));
+    cuts[part] = build(put, p, ease, color, map); worn[part] = list; flows.slice(before).forEach(f => { f.part = part; });
+    list.forEach(m => entering.push({ m, t: 0, y: m.position.y })); cover(false);
   }
+  const drop = part => { strip(part); cover(false); };
   const skirted = () => !!(worn.dress || worn.bottom?.some(m => flows.some(f => f.mesh === m)));
   function build(put, p, ease, color, map) {
     const cut = p.cut || { tee: 'tee', hoodie: 'hoodie', shirt: 'shirt', jacket: 'blazer', trousers: 'straight', skirt: 'midi', boot: 'boot', sneaker: 'sneaker', runner: 'sneaker', hightop: 'sneaker', bag: 'bag', cap: 'cap', shades: 'shades', belt: 'belt', scarf: 'scarf', beanie: 'beanie' }[p.art] || 'tee';
@@ -89,24 +115,24 @@ export function mannequin2(T, { gender = 'w', girth = 1, tall = 1, finish = 'whi
     const shell = (y0, e2, hem, mm = m1, opt = {}) => { const g = grow(y0 + 0.05, 1.47, e2 + e); return ringMesh(T, [...(hem ? [[y0, g[0][1] + hem, g[0][2] + hem, g[0][3]]] : [[y0, g[0][1], g[0][2], g[0][3]]]), ...g, [1.52, 0.15 + e2 * 0.6, 0.13 + e2 * 0.6, -0.012]], mm, { rows: 40, seg: 48, cap: false, uv: map ? [1, 1] : [4, 6], ...opt }); };
     const collar = (r, t, mm) => { const k = new T.Mesh(new T.TorusGeometry(r, t, 12, 36), mm); k.rotation.x = Math.PI / 2; k.scale.set(1, 0.9, 1); k.position.set(0, 1.535, -0.012); k.castShadow = true; return k; };
     const front = d => { const g = torso.find(r => r[0] >= 1.03); return g[2] + g[3] + d + e; };
-    const buttons = (n, y, step, x = 0, d = 0.05) => { for (let i = 0; i < n; i++) put(chest, ball(T, 0.017, dark, [x, y - i * step, front(d) - Math.max(0, (1.0 - (y - i * step))) * 0.06])); };
+    const buttons = (n, y, step, x = 0, d = 0.05) => { for (let i = 0; i < n; i++) { const [, bd, bz] = at(y - i * step); put(chest, ball(T, 0.017, dark, [x, y - i * step, bd + bz + d + e])); } };
     switch (cut) {
       case 'tee': case 'top': put(chest, shell(0.2, 0.046, 0), collar(0.15, 0.018, m2)); if (cut === 'tee') sleeves(1.18, 0.55); break;
       case 'polo': put(chest, shell(0.18, 0.048, 0), collar(0.16, 0.035, m2)); sleeves(1.14, 0.55); buttons(3, 1.42, 0.09); break;
-      case 'shirt': case 'blouse': put(chest, shell(0.12, 0.05, cut === 'blouse' ? 0.03 : 0.01, m1, { ripple: fold }), collar(0.16, 0.034, m2), box(T, 0.05, 1.02, 0.012, m2, [0, 0.92, front(0.049)])); sleeves(cut === 'blouse' ? 1.35 : 1.14, 1, m, 0.03, m2); buttons(5, 1.36, 0.2, 0, 0.06); break;
+      case 'shirt': case 'blouse': put(chest, shell(0.12, 0.05, cut === 'blouse' ? 0.03 : 0.01, m1, { ripple: fold }), collar(0.16, 0.034, m2), patch(0.05, 1.12, 0.87, 0.062 + e, m2)); sleeves(cut === 'blouse' ? 1.35 : 1.14, 1, m, 0.03, m2); buttons(5, 1.34, 0.2, 0, 0.052); break;
       case 'sweater': case 'ugly': case 'pjtop': put(chest, shell(0.14, 0.055, -0.015), collar(0.155, 0.036, m2), ringMesh(T, [[0.12, torso[3][1] + 0.045 + e, torso[3][2] + 0.045 + e, -.02],[0.22, torso[3][1] + 0.05 + e, torso[3][2] + 0.05 + e, -.02]], m2, { rows: 3, cap: false })); sleeves(1.22, 1, m, 0.045, m2); break;
-      case 'hoodie': put(chest, shell(0.14, 0.06, -0.01), ringMesh(T, [[1.4,.2,.15,-.07],[1.52,.25,.2,-.1],[1.62,.23,.18,-.14],[1.7,.12,.1,-.16]], m2, { rows: 16, cap: true }), box(T, 0.36, 0.2, 0.03, m2, [0, 0.48, torso[4][2] + 0.085 + e])); sleeves(1.25, 1, m, 0.05, m2); break;
-      case 'blazer': case 'bomber': { const bl = cut === 'blazer'; put(chest, shell(bl ? 0.02 : 0.22, 0.07, bl ? 0.03 : -0.03, m, { ripple: fold }), box(T, bl ? 0.17 : 0.03, bl ? 0.62 : 1.14, 0.02, bl ? fabric(T, 'cotton', '#f4f1ea') : dark, [0, bl ? 1.16 : 0.86, front(0.066)])); sleeves(1.2, 1, m, 0.062, bl ? null : m2); if (bl) { for (const s of [1, -1]) { const k = box(T, 0.12, 0.6, 0.03, m2, [0.13 * s, 1.14, front(0.078)]); k.rotation.z = 0.2 * s; k.rotation.x = -0.05; put(chest, k); } buttons(2, 0.74, 0.17, 0.04, 0.085); } else put(chest, collar(0.17, 0.045, m2), ringMesh(T, [[0.18, torso[3][1] + 0.05 + e, torso[3][2] + 0.05 + e, 0],[0.3, torso[3][1] + 0.066 + e, torso[3][2] + 0.066 + e, 0]], m2, { rows: 3, cap: false })); break; }
+      case 'hoodie': put(chest, shell(0.14, 0.06, -0.01), ringMesh(T, [[1.4,.2,.15,-.07],[1.52,.25,.2,-.1],[1.62,.23,.18,-.14],[1.7,.12,.1,-.16]], m2, { rows: 16, cap: true }), patch(0.36, 0.2, 0.48, 0.074 + e, m2)); sleeves(1.25, 1, m, 0.05, m2); break;
+      case 'blazer': case 'bomber': { const bl = cut === 'blazer'; put(chest, shell(bl ? 0.02 : 0.22, 0.07, bl ? 0.03 : -0.03, m, { ripple: fold }), patch(bl ? 0.17 : 0.03, bl ? 0.6 : 1.16, bl ? 1.16 : 0.85, (bl ? 0.092 : 0.08) + e, bl ? fabric(T, 'cotton', '#f4f1ea') : dark)); sleeves(1.2, 1, m, 0.062, bl ? null : m2); if (bl) { for (const s of [1, -1]) { const k = box(T, 0.12, 0.6, 0.03, m2, [0.13 * s, 1.14, front(0.078)]); k.rotation.z = 0.2 * s; k.rotation.x = -0.05; put(chest, k); } buttons(2, 0.74, 0.17, 0.04, 0.085); } else put(chest, collar(0.17, 0.045, m2), ringMesh(T, [[0.18, torso[3][1] + 0.05 + e, torso[3][2] + 0.05 + e, 0],[0.3, torso[3][1] + 0.066 + e, torso[3][2] + 0.066 + e, 0]], m2, { rows: 3, cap: false })); break; }
       case 'coat': { const b = grow(0.14, 1.47, 0.088 + e), xf = skirted() ? 0.17 : 0; put(chest, ringMesh(T, [...b, [1.52, 0.2, 0.18, -0.012]], m, { rows: 36, cap: false })); put(pelvis, flow(ringMesh(T, [[-0.8, b[0][1] + 0.17 + xf, b[0][2] + 0.17 + xf, 0],[-0.4, b[0][1] + 0.11 + xf * 0.7, b[0][2] + 0.11 + xf * 0.7, 0],[0.16, b[0][1], b[0][2], b[0][3]]], m, { rows: 26, cap: false, ripple: (u, a) => (1 - u) * 0.035 * Math.sin(a * 7) }), 0, 1)); sleeves(1.25, 1, m, 0.075, m2); for (const s of [1, -1]) { const k = box(T, 0.15, 0.42, 0.04, m2, [0.14 * s, 1.26, front(0.095)]); k.rotation.z = 0.3 * s; put(chest, k); } buttons(3, 0.9, 0.2, 0.09, 0.1); break; }
       case 'puffer': put(chest, ringMesh(T, [...grow(0.14, 1.47, 0.12 + e), [1.54, 0.2, 0.18, -0.012]], m, { rows: 72, cap: false, ripple: u => 0.075 * Math.abs(Math.sin(u * Math.PI * 7)) - 0.03 }), collar(0.18, 0.06, m), box(T, 0.03, 1.2, 0.02, dark, [0, 0.82, front(0.17)])); j.shoulder.forEach((sh, i) => { const a = B.arm + 0.1; put(sh, ball(T, a * 1.1, m), ringMesh(T, [[0.04,a,a,0],[-UP-.03,a*1.05,a*1.05,0]], m, { pow: 2, rows: 36, seg: 22, cap: false, ripple: u => 0.1 * Math.abs(Math.sin(u * Math.PI * 4)) - 0.05 })); put(j.elbow[i], ball(T, a, m), ringMesh(T, [[0.03,a*1.04,a*1.04,0],[-LOW+.02,a*.8,a*.8,0]], m, { pow: 2, rows: 36, seg: 22, cap: false, ripple: u => 0.1 * Math.abs(Math.sin(u * Math.PI * 4)) - 0.05 })); }); break;
       case 'straight': case 'jeans': case 'chino': case 'cargo': case 'wide': case 'leggings': case 'pjbottom': {
         const w = { leggings: 0.012, wide: 0.07, pjbottom: 0.06, cargo: 0.055 }[cut] ?? 0.034, b = grow(-0.02, 0.52, 0.018 + e + w * 0.35), l = B.leg * (0.5 + 0.5 * girth) + w + e * 0.8, k = B.knee * (0.7 + 0.3 * girth) + w + e * 0.8, hem = { leggings: 0.066, wide: 0.27, pjbottom: 0.17, straight: 0.145, jeans: 0.14, chino: 0.12, cargo: 0.15 }[cut] + e * 0.6;
-        put(pelvis, ringMesh(T, [[-0.12, 0.12, 0.12, 0], ...b], m1, { rows: 24, cap: false }), ringMesh(T, [[0.47, b.at(-1)[1] + 0.012, b.at(-1)[2] + 0.012, b.at(-1)[3]],[0.54, b.at(-1)[1] + 0.008, b.at(-1)[2] + 0.008, b.at(-1)[3]]], m2, { rows: 2, cap: false }));
-        j.hip.forEach((hp, i) => { put(hp, ringMesh(T, [[0.14,l*.86,l*.9,-.02],[-0.06,l*1.02,l*1.08,0],[-0.4,lerp(l, k, 0.5) * (cut === 'wide' ? 1.12 : 1),lerp(l, k, 0.5) * (cut === 'wide' ? 1.12 : 1),0],[-TH-.02,k * (cut === 'wide' ? 1.3 : 1.06),k * (cut === 'wide' ? 1.3 : 1.06),.01]], m1, { pow: 2.1, rows: 22, seg: 28, cap: false, ripple: cut === 'leggings' ? null : fold })); const low = ringMesh(T, [[0.03,k * (cut === 'wide' ? 1.3 : 1.05),k * (cut === 'wide' ? 1.3 : 1.05),.01],[-0.4,lerp(k, hem, 0.55),lerp(k, hem, 0.55),0],[-SH+.02,hem,hem,.01]], m1, { pow: 2.1, rows: 22, seg: 28, cap: false, ripple: cut === 'leggings' ? null : fold }); put(j.knee[i], cut === 'wide' || cut === 'pjbottom' ? flow(low, 0, 0.5) : low); if (cut === 'cargo') put(hp, box(T, 0.06, 0.22, 0.18, m2, [(i ? -1 : 1) * (l * 1.0), -0.5, 0])); }); break; }
+        put(pelvis, ringMesh(T, [[-0.12, 0.12, 0.12, 0], ...b], m1, { rows: 24, cap: false }), band(0.44, 0.535, Math.min(0.04, 0.026 + w * 0.35) + e, m2));
+        j.hip.forEach((hp, i) => { put(hp, ringMesh(T, [[0.14,l*.86,l*.9,-.02],[-0.06,l*1.02,l*1.08,0],[-0.4,lerp(l, k, 0.5) * (cut === 'wide' ? 1.12 : 1),lerp(l, k, 0.5) * (cut === 'wide' ? 1.12 : 1),0],[-TH-.02,k * (cut === 'wide' ? 1.3 : 1.06),k * (cut === 'wide' ? 1.3 : 1.06),.01]], m1, { pow: 2.1, rows: 22, seg: 28, cap: false, ripple: cut === 'leggings' ? null : fold })); put(j.knee[i], ball(T, k * (cut === 'wide' ? 1.2 : 1.02), m1, [0, 0, 0.01])); const low = ringMesh(T, [[0.03,k * (cut === 'wide' ? 1.3 : 1.05),k * (cut === 'wide' ? 1.3 : 1.05),.01],[-0.4,lerp(k, hem, 0.55),lerp(k, hem, 0.55),0],[-SH+.02,hem,hem,.01]], m1, { pow: 2.1, rows: 22, seg: 28, cap: false, ripple: cut === 'leggings' ? null : fold }); put(j.knee[i], cut === 'wide' || cut === 'pjbottom' ? flow(low, 0, 0.5) : low); if (cut === 'cargo') put(hp, box(T, 0.06, 0.22, 0.18, m2, [(i ? -1 : 1) * (l * 1.0), -0.5, 0])); }); break; }
       case 'mini': case 'midi': case 'dress': case 'knitdress': {
         const top = cut === 'dress' || cut === 'knitdress', hem = cut === 'mini' ? -0.42 : cut === 'knitdress' ? -0.6 : cut === 'dress' ? -0.72 : -0.86, fl = cut === 'mini' ? 0.13 : cut === 'knitdress' ? 0.05 : cut === 'dress' ? 0.27 : 0.2, b = grow(0.28, top ? 0.64 : 0.54, 0.026 + e), hipR = torso[2];
         if (top) { put(chest, ringMesh(T, [...grow(0.44, cut === 'dress' ? 1.2 : 1.47, 0.024 + e), ...(cut === 'dress' ? [] : [[1.52, .15, .13, -.012]])], m1, { rows: 34, cap: false })); if (cut === 'dress') for (const s of [1, -1]) put(chest, rope(T, [[0.17 * s, 1.18, torso[9][2] + 0.04], [0.2 * s, 1.4, 0.13], [0.18 * s, 1.44, -0.06], [0.16 * s, 1.18, -torso[9][2] + 0.02]], 0.014, m2, 24)); else sleeves(1.16, 1, m, 0.035, m2); }
-        put(pelvis, flow(ringMesh(T, [[hem, hipR[1] + fl, hipR[2] + fl, 0],[hem * 0.5, hipR[1] + 0.05 + fl * 0.5, hipR[2] + 0.05 + fl * 0.5, -.01],[0.14, hipR[1] + 0.035 + e, hipR[2] + 0.04 + e, hipR[3]], ...b], m1, { rows: 34, seg: 64, cap: false, ripple: cut === 'knitdress' ? null : (u, a) => (1 - u) * (cut === 'midi' ? 0.045 : 0.05) * Math.sin(a * (cut === 'midi' ? 18 : 9)) }), 0, 1.2)); if (!top) put(pelvis, ringMesh(T, [[0.48, b.at(-1)[1] + 0.012, b.at(-1)[2] + 0.012, 0],[0.55, b.at(-1)[1] + 0.01, b.at(-1)[2] + 0.01, 0]], m2, { rows: 2, cap: false })); break; }
+        put(pelvis, flow(ringMesh(T, [[hem, hipR[1] + fl, hipR[2] + fl, 0],[hem * 0.5, hipR[1] + 0.05 + fl * 0.5, hipR[2] + 0.05 + fl * 0.5, -.01],[0.14, hipR[1] + 0.035 + e, hipR[2] + 0.04 + e, hipR[3]], ...b], m1, { rows: 34, seg: 64, cap: false, ripple: cut === 'knitdress' ? null : (u, a) => (1 - u) * (cut === 'midi' ? 0.045 : 0.05) * Math.sin(a * (cut === 'midi' ? 18 : 9)) }), 0, 1.2)); if (!top) put(pelvis, band(0.46, 0.545, 0.034 + e, m2)); break; }
       case 'boot': case 'tallboot': case 'ankle': j.knee.forEach(kn => { const h = cut === 'tallboot' ? -0.16 : -0.5, k = B.knee; put(kn, ringMesh(T, [[-SH-.04,.1,.13,.03],[-SH+.06,.1,.11,.0],[-0.52,k*.82,k*.86,0],[h,k * (cut === 'tallboot' ? 1.2 : 0.95),k * (cut === 'tallboot' ? 1.26 : 1),-.02]], m, { rows: 20, cap: false }), ringMesh(T, [[-SH+.02,.09,.12,.0],[-SH-.04,.098,.19,.08],[-SH-.1,.1,.22,.1]], m, { rows: 12 }), box(T, 0.19, 0.035, 0.46, m2, [0, -SH - 0.115, 0.09])); }); break;
       case 'heel': j.knee.forEach(kn => put(kn, ringMesh(T, [[-SH-.01,.085,.12,.02],[-SH-.06,.09,.2,.1],[-SH-.1,.085,.21,.12]], m, { rows: 12, cap: true }), ringMesh(T, [[-SH-.06,.03,.03,-.08],[-SH-.135,.012,.012,-.09]], m2, { rows: 6, seg: 14 }))); break;
       case 'loafer': j.knee.forEach(kn => put(kn, ringMesh(T, [[-SH+.0,.085,.11,.0],[-SH-.05,.098,.2,.09],[-SH-.11,.1,.23,.11]], m, { rows: 12 }), box(T, 0.15, 0.03, 0.06, m2, [0, -SH + 0.0, 0.15]), box(T, 0.19, 0.025, 0.45, dark, [0, -SH - 0.12, 0.1]))); break;
@@ -123,6 +149,7 @@ export function mannequin2(T, { gender = 'w', girth = 1, tall = 1, finish = 'whi
     }
     if (p.pompoms) p.pompoms.forEach(([x, y, c]) => put(chest, ball(T, 0.05, fabric(T, 'wool', c), [x, y, front(0.07) - Math.abs(x) * 0.25 - Math.max(0, 1 - y) * 0.06])));
     if (p.leds) p.leds.forEach(([x, y, c], i) => { const b = ball(T, 0.022, new T.MeshStandardMaterial({ color: c, emissive: c, emissiveIntensity: 1 }), [x, y, front(0.065) - Math.abs(x) * 0.25 - Math.max(0, 1 - y) * 0.06]); b.userData.led = i; put(chest, b); });
+    return cut;
   }
   // ---------- pose and movement ----------
   const S = { x: 0, vx: 0, z: 0, vz: 0, last: 0 };
@@ -144,8 +171,9 @@ export function mannequin2(T, { gender = 'w', girth = 1, tall = 1, finish = 'whi
     const moving = walk || Math.abs(S.x) + Math.abs(S.vx) + Math.abs(S.z) > 0.004;
     if (moving) for (const f of flows) { const { rows, seg } = f.mesh.userData.grid, base = f.mesh.userData.base, A = f.mesh.geometry.attributes.position, a = A.array; for (let i = 0; i <= rows; i++) { const q = 1 - i / rows, pull = q * q * f.strength; for (let n = 0; n <= seg; n++) { const o = (i * (seg + 1) + n) * 3, ang = n / seg * 6.283, wave = Math.sin(ang * 3 + t * 6) * 0.02 * (Math.abs(S.x) * 8 + (walk ? 0.8 : 0)); a[o] = base[o] + (S.x * Math.sin(ang) + S.x * 0.3 + Math.cos(ang) * wave) * pull; a[o + 2] = base[o + 2] + (S.z + S.x * Math.cos(ang) * -0.6 + Math.sin(ang) * wave) * pull + (walk ? Math.sin(w) * Math.cos(ang) * 0.12 * pull : 0); } } A.needsUpdate = true; f.mesh.geometry.computeVertexNormals(); }
     entering = entering.filter(x => { x.t = Math.min(1, x.t + dt * 2.8); const q = 1 - Math.pow(1 - x.t, 3); x.m.position.y = x.y + (1 - q) * 0.5; return x.t < 1 && x.m.parent; });
+    const settle = stale && !entering.length; if (settle) cover(true);
     let led = false; chest.traverse(o => { if (o.userData.led != null) { led = true; o.material.emissiveIntensity = 0.3 + 1.4 * Math.max(0, Math.sin(t * 4 + o.userData.led * 1.7)); } });
-    return moving || led || entering.length > 0;
+    return moving || led || settle || entering.length > 0;
   }
   return { group: root, wear, drop, setPose, update, get pose() { return pose; }, worn };
 }
